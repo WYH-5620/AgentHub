@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="sh-token" content="">
+  <title>AgentHub · 每日签到中心</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img class="brand-logo-img" src="/brand_logo.png" alt="" width="44" height="44">
+        </div>
+        <div class="brand-text">
+          <h1>AgentHub <span class="brand-sub">每日签到中心</span></h1>
+          <p class="muted small">Windows 桌面版 <span id="appVer">3.2.4</span> · 已接入 <strong>12</strong> 个平台 · WorkBuddy / 豆包等协议级支持</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="edge-badge" id="edgeBadge" title="网页登录与豆包页面签名依赖本机 Microsoft Edge">Edge 检测中</span>
+        <button class="btn btn-ghost" id="btnTheme" title="切换深色 / 浅色主题">🌙 主题</button>
+        <select class="top-select" id="selCardScheme" title="切换账号卡片展示主题（自动记忆）" aria-label="卡片展示主题">
+          <option value="A">三格宫格</option>
+          <option value="C">主副分层</option>
+          <option value="D">极简分栏</option>
+          <option value="E">整齐列表</option>
+        </select>
+        <button class="btn btn-ghost" id="btnOpenSettings">⚙ 设置</button>
+      </div>
+    </header>
+
+    <!-- 今日汇总与主操作 -->
+    <section class="hero panel">
+      <div class="hero-left">
+        <div class="hero-title-row">
+          <h2>今日签到概览</h2>
+          <span class="muted small" id="todayDateLabel"></span>
+        </div>
+        <div class="stat-pills">
+          <div class="stat-pill st-success"><span class="stat-num" id="sumSuccess">0</span><span class="stat-label">签到成功</span></div>
+          <div class="stat-pill st-already"><span class="stat-num" id="sumAlready">0</span><span class="stat-label">今日已签</span></div>
+          <div class="stat-pill st-fail"><span class="stat-num" id="sumFail">0</span><span class="stat-label">失败</span></div>
+          <div class="stat-pill st-wait"><span class="stat-num" id="sumWait">0</span><span class="stat-label">暂无可领/其他</span></div>
+        </div>
+        <p class="muted small hero-hint">「只读体检」只查询账号状态与余额、<strong>不会执行签到领取</strong>，适合先验证凭据是否有效；「一键签到」只处理已启用的账号。</p>
+      </div>
+      <div class="hero-right">
+        <div class="run-controls">
+          <button class="btn btn-primary btn-lg" id="btnRunAll">▶ 一键签到</button>
+          <button class="btn btn-secondary btn-lg" id="btnProbeAll">🔍 只读体检全部</button>
+          <button class="btn btn-danger-ghost btn-lg hidden" id="btnCancelRun">■ 取消任务</button>
+        </div>
+        <div class="run-progress hidden" id="runProgress">
+          <div class="progress-bar"><div class="progress-fill" id="runProgressFill"></div></div>
+          <div class="progress-text small"><span id="runProgressText">正在执行…</span></div>
+        </div>
+        <div class="hero-sub-actions">
+          <button class="btn btn-link" id="btnQuickConn">↻ 刷新平台接口连通状态</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 导航页签 -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="accounts" role="tab">我的账号 <span class="count-badge" id="accountCountBadge">0</span></button>
+      <button class="tab" data-tab="platforms" role="tab">平台接入与自检 <span class="count-badge soft" id="connOkBadge">-</span></button>
+      <button class="tab" data-tab="history" role="tab">签到记录</button>
+    </nav>
+
+    <!-- 页签 1：账号 -->
+    <main id="tab-accounts" class="tab-panel active">
+      <div class="toolbar">
+        <div class="filter-chips" id="platformChips"></div>
+        <button class="btn btn-primary" id="btnOpenAdd">＋ 添加账号</button>
+      </div>
+      <div id="accountsGrid" class="cards-grid"></div>
+      <div id="emptyAccounts" class="empty-state panel hidden">
+        <div class="empty-icon">🪪</div>
+        <h3>还没有添加任何账号</h3>
+        <p class="muted">支持 WorkBuddy、豆包等 <strong>12 个平台</strong>。推荐点击「添加账号 → 网页登录 / 官方授权」，<br>在本机弹出的 Edge 窗口里登录后，程序会自动识别并加密保存凭据。</p>
+        <div class="empty-btns">
+          <button class="btn btn-primary btn-lg" id="btnEmptyAddWb">添加 WorkBuddy</button>
+          <button class="btn btn-secondary btn-lg" id="btnEmptyAddDb">添加豆包</button>
+          <button class="btn btn-ghost btn-lg" id="btnEmptyAddOther">其他平台</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 页签 2：平台接入与自检 -->
+    <main id="tab-platforms" class="tab-panel">
+      <div class="panel conn-intro">
+        <div>
+          <h3>12 平台接入清单与匿名接口自检</h3>
+          <p class="muted small">下方状态灯为「不使用账号凭据、不触发领取写接口」的官方接口/握手匿名连通自检，证明服务器与协议端点当前在线；账号真实入账请添加账号后点「只读体检 / 签到」验证。</p>
+        </div>
+        <button class="btn btn-secondary" id="btnConnRefresh">↻ 重新自检 12 平台</button>
+      </div>
+      <div id="platformsGrid" class="platforms-grid"></div>
+    </main>
+
+    <!-- 页签 3：历史 -->
+    <main id="tab-history" class="tab-panel">
+      <div class="toolbar panel history-bar">
+        <div class="history-filters">
+          <label class="inline-label">日期筛选 <input type="date" id="historyDate" class="input"></label>
+          <button class="btn btn-ghost" id="btnHistoryAll">查看全部</button>
+          <button class="btn btn-ghost" id="btnHistoryRefresh">刷新</button>
+        </div>
+        <button class="btn btn-danger-ghost" id="btnClearHistory">清空历史</button>
+      </div>
+      <div class="panel table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>时间</th><th>平台</th><th>账号</th><th>触发</th><th>结果</th><th>积分</th><th>余额</th><th>详情</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <div id="historyEmpty" class="muted center pad hidden">暂无签到记录</div>
+      </div>
+    </main>
+
+    <footer class="footer muted small">
+      <span>凭据使用 Windows DPAPI 加密存储（仅当前 Windows 用户可解），数据保存在本机 <code>%LOCALAPPDATA%\AgentHub</code></span>
+      <span class="author-credit-wrap">
+        <span class="author-credit" tabindex="0">山归时有雾（仅供学习交流，非商业使用）</span>
+        <span class="wechat-card" role="tooltip">
+          <span class="wechat-card-title">欢迎学习交流</span>
+          <span class="wechat-qr-box"><img src="/wechat_qr.png" alt="微信二维码" width="180" height="180"></span>
+          <span class="wechat-card-sub">微信扫码添加好友</span>
+        </span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- 悬浮登录任务坞（关闭弹窗也能操作「我已登录，立即抓取」） -->
+  <div id="loginDock" class="login-dock"></div>
+
+  <!-- 添加 / 编辑账号弹窗 -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
+      <div class="modal-header">
+        <h3 id="accModalTitle">添加账号</h3>
+        <button class="icon-btn" data-close-modal="accountModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 平台选择（添加模式下显示） -->
+        <div id="accPlatformField">
+          <label class="field-label">选择平台（共 12 个）</label>
+          <div class="plat-picker" id="platPicker"></div>
+        </div>
+        <div class="plat-meta-box panel-soft" id="platMetaBox"></div>
+
+        <div class="mode-tabs" id="accModeTabs">
+          <button class="mode-tab active" data-accmode="login">网页登录 / 官方授权</button>
+          <button class="mode-tab" data-accmode="paste">粘贴凭据</button>
+        </div>
+
+        <!-- 网页登录面板 -->
+        <div id="accPaneLogin" class="acc-pane">
+          <p class="muted small" id="loginHintText"></p>
+          <div class="variant-row hidden" id="loginVariantRow">
+            <label class="field-label">版本 / 区域</label>
+            <select class="input" id="loginVariantSelect"></select>
+          </div>
+          <div class="stack-row">
+            <button class="btn btn-primary" id="btnStartWebLogin">🌐 打开 Edge 登录 / 授权窗口</button>
+            <button class="btn btn-secondary hidden" id="btnImportLocal">💻 从本机客户端导入</button>
+          </div>
+          <p class="muted xs">点击后会弹出独立的 Microsoft Edge 窗口，你在里面正常登录即可；识别成功后窗口会自动关闭、凭据自动加密保存。若已在窗口内登录但未自动识别，可在右下角悬浮卡片点「我已登录，立即抓取」。</p>
+        </div>
+
+        <!-- 粘贴凭据面板 -->
+        <div id="accPanePaste" class="acc-pane hidden">
+          <p class="muted small" id="pasteHintText"></p>
+          <div class="variant-row hidden" id="pasteVariantRow">
+            <label class="field-label">版本 / 区域</label>
+            <select class="input" id="pasteVariantSelect"></select>
+          </div>
+          <label class="field-label">账号备注名称（可选，留空自动命名）</label>
+          <input type="text" class="input" id="pasteNameInput" placeholder="例如：大号 / 小号 / 公司账号">
+          <label class="field-label">凭据内容</label>
+          <textarea class="input textarea mono" id="pasteTextInput" rows="6" spellcheck="false" placeholder="在此粘贴 Cookie / Token / JSON 凭据"></textarea>
+          <div class="stack-row">
+            <button class="btn btn-primary" id="btnSavePaste">保存凭据</button>
+            <span class="muted xs">保存后建议立即点卡片上的「只读体检」验证有效性</span>
+          </div>
+        </div>
+
+        <!-- 编辑已有账号面板 -->
+        <div id="accPaneEdit" class="acc-pane hidden">
+          <label class="field-label">卡片备注名 <span class="muted xs remark-count-inline mono" id="editRemarkCount">0/20</span></label>
+          <input type="text" class="input" id="editNameInput" maxlength="40" placeholder="例如：豆包大号（工作用），留空恢复默认名称">
+          <p class="muted xs remark-edit-hint">最多 20 个字符；卡片标题单行显示，超出自动省略（悬停看全文）。默认名称：<span id="editOrigName" class="mono"></span></p>
+          <label class="field-label">更换凭据（可选：留空则不修改现有凭据）</label>
+          <textarea class="input textarea mono" id="editPasteInput" rows="5" spellcheck="false" placeholder="粘贴新的 Cookie / Token / JSON；留空保持原凭据"></textarea>
+          <p class="muted xs">当前凭据摘要：<span id="editCredSummary" class="mono"></span></p>
+          <div class="stack-row">
+            <button class="btn btn-primary" id="btnSaveEdit">保存修改</button>
+            <button class="btn btn-secondary" id="btnReloginEdit">重新网页登录授权</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal modal-narrow" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>设置</h3>
+        <button class="icon-btn" data-close-modal="settingsModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <div><strong>每日自动签到</strong><p class="muted xs">到点后自动为已启用账号执行签到（需保持本程序在运行或驻留托盘）</p></div>
+          <input type="checkbox" class="switch" id="setAutoSignin">
+        </div>
+        <div class="setting-row">
+          <div><strong>每日签到时间</strong><p class="muted xs">建议设在活动开启之后（如 08:30）</p></div>
+          <input type="time" class="input input-sm" id="setDailyTime">
+        </div>
+        <div class="setting-row">
+          <div><strong>启动时补签</strong><p class="muted xs">需开启每日自动签到：启动后若今日已过设定时间且未自动签过则补签一次</p></div>
+          <input type="checkbox" class="switch" id="setCatchup">
+        </div>
+        <div class="setting-row">
+          <div><strong>开机自启并驻留托盘</strong><p class="muted xs">登录 Windows 后以托盘方式静默启动（写入当前用户 Run 注册表）</p></div>
+          <input type="checkbox" class="switch" id="setAutoStart">
+        </div>
+        <div class="setting-row">
+          <div><strong>关闭主窗口时最小化到托盘</strong><p class="muted xs">关闭时后台继续定时任务；彻底退出请右键托盘图标选「退出」</p></div>
+          <input type="checkbox" class="switch" id="setCloseToTray">
+        </div>
+        <div class="setting-row">
+          <div><strong>签到完成桌面通知</strong><p class="muted xs">批次完成后弹出系统通知汇总成功 / 已签 / 失败数量</p></div>
+          <input type="checkbox" class="switch" id="setNotify">
+        </div>
+        <div class="setting-row">
+          <div><strong>豆包签到时显示浏览器窗口</strong><p class="muted xs">默认无头模式后台执行；遇到风控需要排查时可临时打开窗口观察</p></div>
+          <input type="checkbox" class="switch" id="setDoubaoShow">
+        </div>
+        <div class="setting-row">
+          <div><strong>HTTP 代理</strong><p class="muted xs">留空为直连；需要代理时填如 http://127.0.0.1:7890</p></div>
+          <input type="text" class="input input-md mono" id="setProxy" placeholder="http://127.0.0.1:7890">
+        </div>
+        <div class="setting-row">
+          <div><strong>并发签到数</strong><p class="muted xs">1–5；Trae 内部强制串行以防设备风控</p></div>
+          <input type="number" class="input input-sm" id="setParallel" min="1" max="5" value="3">
+        </div>
+        <div class="setting-row">
+          <div><strong>本地数据目录</strong><p class="muted xs">数据保存在本机 %LOCALAPPDATA%\AgentHub</p></div>
+          <button class="btn btn-danger-ghost" type="button" id="btnClearAllData">清空本地数据</button>
+        </div>
+        <div class="stack-row end">
+          <button class="btn btn-ghost" data-close-modal="settingsModal">取消</button>
+          <button class="btn btn-primary" id="btnSaveSettings">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认弹窗（替代原生 confirm，避免 WebView2 兼容性问题） -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal modal-tiny" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="confirmTitle">确认操作</h3>
+        <button class="icon-btn" data-close-modal="confirmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText" class="confirm-text"></p>
+        <div class="stack-row end">
+          <button class="btn btn-ghost" data-close-modal="confirmModal">取消</button>
+          <button class="btn btn-danger" id="btnConfirmOk">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- 卡片备注快捷编辑气泡：挂在 body 下独立于 #accountsGrid，后台 2 秒轮询重绘卡片绝不会打断输入或丢焦点 -->
+  <div class="remark-popover hidden" id="remarkPopover" role="dialog" aria-label="设置卡片备注">
+    <div class="remark-pop-head">
+      <span class="remark-pop-title">设置卡片备注</span>
+      <button type="button" class="remark-pop-close" id="remarkPopoverClose" title="取消 (Esc)" aria-label="关闭">×</button>
+    </div>
+    <div class="remark-input-wrap">
+      <input type="text" class="input remark-pop-input" id="remarkPopoverInput" maxlength="40" placeholder="例如：豆包大号（工作用）" autocomplete="off">
+      <span class="remark-count mono" id="remarkPopoverCount">0/20</span>
+    </div>
+    <p class="remark-pop-tip">最多 20 字；留空保存即恢复默认名称。卡片标题单行显示，超长自动省略，悬停看全文。</p>
+    <p class="remark-pop-orig muted">默认名称：<span class="mono" id="remarkPopoverOrig"></span></p>
+    <div class="remark-pop-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="remarkPopoverSave">保存</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="remarkPopoverCancel">取消</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

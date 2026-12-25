@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentHub 小卡片指标与主题切换预览（v3 正式同步版）</title>
+<style>
+/* ===== 1. 主题变量：完全复刻正式程序 styles.css，并支持任意容器级 data-theme 作用域 ===== */
+:root, [data-theme="dark"] {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+  --bg: #0d1320;
+  --bg-soft: #121a2b;
+  --panel: #162034;
+  --panel-soft: #1b2840;
+  --panel-hover: #202e4a;
+  --border: #273652;
+  --border-strong: #364a72;
+  --text: #edf2ff;
+  --muted: #94a3bd;
+  --primary: #6366f1;
+  --primary-hover: #5458ee;
+  --primary-soft: rgba(99, 102, 241, 0.16);
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.15);
+  --already: #38bdf8;
+  --already-soft: rgba(56, 189, 248, 0.15);
+  --fail: #f43f5e;
+  --fail-soft: rgba(244, 63, 94, 0.15);
+  --wait: #f59e0b;
+  --wait-soft: rgba(245, 158, 11, 0.15);
+  --shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.28);
+  --radius: 0.875rem;
+  --radius-sm: 0.6rem;
+}
+[data-theme="light"] {
+  --bg: #f3f5fb;
+  --bg-soft: #e9eef9;
+  --panel: #ffffff;
+  --panel-soft: #f4f6fc;
+  --panel-hover: #eef2fc;
+  --border: #dfe5f2;
+  --border-strong: #c7d2e8;
+  --text: #172033;
+  --muted: #5b6b85;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: rgba(79, 70, 229, 0.10);
+  --success: #22c55e;
+  --success-soft: rgba(22, 163, 74, 0.11);
+  --already-soft: rgba(2, 132, 199, 0.11);
+  --fail-soft: rgba(225, 29, 72, 0.10);
+  --wait-soft: rgba(217, 119, 6, 0.12);
+  --shadow: 0 0.5rem 1.5rem rgba(30, 45, 90, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ===== 2. 正式程序原版组件样式（原封不动复刻，保证「原版」对照准确） ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid transparent; background: var(--panel-soft); color: var(--text); border-radius: var(--radius-sm); padding: 0.5rem 0.95rem; cursor: pointer; font-weight: 600; font-size: 0.92rem; line-height: 1.3; white-space: nowrap; transition: background 0.15s, border-color 0.15s, transform 0.08s, opacity 0.15s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); filter: none; }
+.btn-secondary { background: var(--primary-soft); color: var(--primary); border-color: rgba(99, 102, 241, 0.3); }
+[data-theme="dark"] .btn-secondary { color: #a5b4fc; }
+.btn-ghost { background: var(--panel); border-color: var(--border); color: var(--text); font-weight: 500; }
+.btn-danger-ghost { background: var(--fail-soft); color: var(--fail); border-color: rgba(244, 63, 94, 0.3); }
+.btn-sm { padding: 0.35rem 0.65rem; font-size: 0.83rem; }
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 0.95rem; }
+.acc-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.05rem; display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; box-shadow: var(--shadow); transition: border-color 0.15s; }
+.acc-card:hover { border-color: var(--border-strong); }
+.acc-card.running { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+.acc-card.disabled { opacity: 0.72; }
+.acc-top { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.plat-avatar { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: 0.7rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.02em; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+.acc-title { flex: 1 1 auto; min-width: 0; }
+.acc-name-row { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+.acc-name { flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-plat-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-pill { flex: 0 0 auto; font-size: 0.78rem; font-weight: 600; padding: 0.22rem 0.6rem; border-radius: 999px; }
+.status-pill.success { background: var(--success-soft); color: #16a34a; }
+[data-theme="dark"] .status-pill.success { color: #4ade80; }
+.status-pill.already { background: var(--already-soft); color: #0284c7; }
+[data-theme="dark"] .status-pill.already { color: #38bdf8; }
+.status-pill.fail { background: var(--fail-soft); color: #e11d48; }
+[data-theme="dark"] .status-pill.fail { color: #fb7185; }
+.status-pill.wait, .status-pill.running { background: var(--wait-soft); color: #d97706; }
+[data-theme="dark"] .status-pill.wait, [data-theme="dark"] .status-pill.running { color: #fbbf24; }
+.status-pill.idle { background: var(--panel-soft); color: var(--muted); }
+
+.acc-msg { font-size: 0.85rem; background: var(--panel-soft); border-radius: 0.5rem; padding: 0.55rem 0.7rem; overflow-wrap: anywhere; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.acc-metrics { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.82rem; color: var(--text); }
+.acc-metrics .metric { display: inline-flex; align-items: center; gap: 0.3rem; }
+.acc-foot-meta { font-size: 0.76rem; color: var(--muted); overflow-wrap: anywhere; }
+.acc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-top: 0.35rem; border-top: 1px solid var(--border); }
+.acc-actions .spacer { flex: 1 1 auto; }
+.switch { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); cursor: pointer; }
+.toggle-inline { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none; }
+.mono { font-family: var(--font-mono); }
+
+/* ===== 3. Demo 工作台外壳样式（不属于正式程序） ===== */
+.wb-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0.7rem 1.1rem 0.6rem; }
+.wb-header-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.wb-brand { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+.wb-logo { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; }
+.wb-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+.wb-sub { font-size: 0.78rem; color: var(--muted); }
+.demo-badge { font-size: 0.72rem; font-weight: 600; color: #fbbf24; background: var(--wait-soft); border: 1px solid rgba(245,158,11,0.35); border-radius: 999px; padding: 0.16rem 0.55rem; }
+.wb-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.seg { display: inline-flex; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.16rem; gap: 0.15rem; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 0.32rem 0.7rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.83rem; font-weight: 600; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button.active { background: var(--primary); color: #fff; }
+.seg.scheme-seg button.active { background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--primary), 0 2px 8px rgba(0,0,0,0.18); }
+
+.wb-body { display: grid; grid-template-columns: 19.5rem minmax(0, 1fr); gap: 1.1rem; max-width: 108rem; margin: 0 auto; padding: 1rem 1.1rem 3rem; align-items: start; }
+.wb-sidebar { position: sticky; top: 7.6rem; max-height: calc(100dvh - 8.4rem); overflow-y: auto; display: flex; flex-direction: column; gap: 0.7rem; padding-right: 0.15rem; }
+.ctrl-group { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 0.85rem; }
+.ctrl-group summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+.ctrl-group summary::-webkit-details-marker { display: none; }
+.ctrl-group summary::after { content: '▾'; color: var(--muted); font-size: 0.8rem; transition: transform 0.15s; }
+.ctrl-group:not([open]) summary::after { transform: rotate(-90deg); }
+.ctrl-body { margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.ctrl-item { display: flex; flex-direction: column; gap: 0.25rem; }
+.ctrl-label { font-size: 0.8rem; color: var(--text); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.ctrl-hint { font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+.ctrl-item select, .ctrl-item input[type="text"], .ctrl-item input[type="number"] { width: 100%; background: var(--bg-soft); border: 1px solid var(--border); color: var(--text); border-radius: 0.5rem; padding: 0.4rem 0.55rem; font-size: 0.83rem; outline: none; }
+.ctrl-item select:focus, .ctrl-item input:focus { border-color: var(--primary); }
+.ctrl-item input[type="range"] { width: 100%; accent-color: var(--primary); }
+.chk { display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; line-height: 1.4; }
+.chk input { margin-top: 0.16rem; accent-color: var(--primary); width: 0.95rem; height: 0.95rem; flex: 0 0 auto; }
+.radio-cards { display: flex; flex-direction: column; gap: 0.4rem; }
+.radio-card { display: block; border: 1px solid var(--border); background: var(--bg-soft); border-radius: 0.6rem; padding: 0.5rem 0.6rem; cursor: pointer; }
+.radio-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.radio-card input { margin-right: 0.35rem; accent-color: var(--primary); }
+.radio-card .rc-title { font-size: 0.82rem; font-weight: 700; }
+.radio-card .rc-desc { font-size: 0.71rem; color: var(--muted); margin-top: 0.2rem; line-height: 1.4; }
+
+.wb-main { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+.notice-bar { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; font-size: 0.83rem; color: var(--text); line-height: 1.55; }
+.notice-bar b { color: var(--primary); }
+[data-theme="dark"] .notice-bar b { color: #a5b4fc; }
+.notice-bar .nb-links { margin-top: 0.25rem; font-size: 0.77rem; color: var(--muted); }
+
+.scheme-band { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 1rem; padding: 0.95rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.scheme-band-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.scheme-band-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.scheme-band-desc { font-size: 0.8rem; color: var(--muted); margin-top: 0.18rem; }
+.rec-tag { font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0.12rem 0.5rem; background: var(--success-soft); color: #16a34a; }
+[data-theme="dark"] .rec-tag { color: #4ade80; }
+.info-tag { font-size: 0.7rem; font-weight: 600; border-radius: 999px; padding: 0.12rem 0.5rem; background: var(--primary-soft); color: var(--primary); }
+[data-theme="dark"] .info-tag { color: #a5b4fc; }
+
+.preview-stage { background: var(--bg); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.85rem; color: var(--text); display: flex; flex-direction: column; gap: 0.6rem; }
+.stage-label { display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+.theme-pair { display: flex; flex-direction: column; gap: 0.75rem; }
+
+/* ===== 4. 五套新方案的指标区专属样式（类名加 shx- 前缀，方便定稿后直接搬进正式 styles.css） ===== */
+.shx-acc-top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.22rem; flex: 0 0 auto; }
+.shx-top-time { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+
+/* 消息区三档形态 */
+.shx-msg-slim { font-size: 0.8rem; line-height: 1.45; color: var(--muted); display: flex; align-items: flex-start; gap: 0.4rem; overflow-wrap: anywhere; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shx-msg-slim .dot { flex: 0 0 auto; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--muted); margin-top: 0.42rem; }
+.shx-msg-slim.fail { color: var(--fail); }
+.shx-msg-slim.fail .dot { background: var(--fail); }
+.shx-msg-slim.wait { color: var(--wait); }
+.shx-msg-slim.wait .dot { background: var(--wait); }
+[data-theme="light"] .shx-msg-slim.fail { color: #e11d48; }
+[data-theme="light"] .shx-msg-slim.wait { color: #b45309; }
+.shx-msg-box-1 { -webkit-line-clamp: 1; }
+.shx-msg-box-2 { -webkit-line-clamp: 2; }
+
+/* 方案 A：三格宫格指标卡 */
+.shx-grid-a { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.4rem; }
+.shx-cell-a { background: var(--panel-soft); border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); border-radius: 0.62rem; padding: 0.45rem 0.48rem 0.5rem; min-width: 0; display: flex; flex-direction: column; gap: 0.16rem; }
+.shx-cell-a.shx-empty-hide { display: none; }
+.shx-lbl { display: flex; align-items: center; gap: 0.24rem; font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; min-width: 0; }
+.shx-lbl svg { flex: 0 0 auto; width: 0.8rem; height: 0.8rem; }
+.shx-lbl-txt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.shx-src { font-size: 0.63rem; color: var(--muted); opacity: 0.8; font-weight: 400; flex: 0 0 auto; }
+.shx-val { font-size: var(--shx-num, 1.2rem); font-weight: 700; line-height: 1.25; white-space: nowrap; display: flex; align-items: baseline; gap: 0.2rem; min-width: 0; max-width: 100%; }
+.shx-num { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.shx-unit { font-size: 0.68rem; font-weight: 500; color: var(--muted); flex: 0 0 auto; }
+.shx-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shx-claim-pill { display: inline-flex; align-items: center; font-size: 0.67rem; font-weight: 600; color: #b45309; background: var(--wait-soft); border-radius: 999px; padding: 0.05rem 0.4rem; line-height: 1.35; white-space: nowrap; }
+[data-theme="dark"] .shx-claim-pill { color: #fbbf24; }
+.tone-pos { color: #16a34a !important; }
+[data-theme="dark"] .tone-pos { color: #4ade80 !important; }
+.tone-streak { color: #d97706 !important; }
+[data-theme="dark"] .tone-streak { color: #fbbf24 !important; }
+.tone-bal { color: var(--text) !important; }
+.tone-mute { color: var(--muted) !important; }
+
+/* 方案 B：轻量胶囊徽章条 */
+.shx-pills-b { display: flex; flex-wrap: wrap; gap: 0.38rem; align-items: center; }
+.shx-pill-b { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.26rem 0.6rem; background: var(--panel-soft); border: 1px solid var(--border); font-size: 0.78rem; line-height: 1.3; min-width: 0; max-width: 100%; white-space: nowrap; }
+.shx-pill-b svg { width: 0.82rem; height: 0.82rem; flex: 0 0 auto; }
+.shx-pill-b .pl { color: var(--muted); font-size: 0.74rem; flex: 0 0 auto; }
+.shx-pill-b .pv { font-weight: 700; font-variant-numeric: tabular-nums; font-size: calc(var(--shx-num, 1.28rem) * 0.86); letter-spacing: -0.01em; display: inline-block; max-width: 10.5ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.shx-pill-b.pb-bal { background: var(--primary-soft); border-color: rgba(99,102,241,0.22); }
+.shx-pill-b.pb-pts { background: var(--success-soft); border-color: rgba(34,197,94,0.2); }
+.shx-pill-b.pb-st { background: var(--wait-soft); border-color: rgba(245,158,11,0.2); }
+.shx-pill-b.is-empty { opacity: 0.62; background: var(--panel-soft); border-color: var(--border); }
+
+/* 方案 C：主副分层（左大余额 + 右双指标） */
+.shx-split-c { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 0.55rem; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 0.68rem; padding: 0.55rem 0.62rem; align-items: center; }
+.shx-hero-c { min-width: 0; padding-right: 0.48rem; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.12rem; }
+.shx-hero-c .shx-val { font-size: calc(var(--shx-num, 1.2rem) * 1.28); }
+.shx-hero-c .shx-num { font-weight: 800; letter-spacing: -0.02em; }
+.shx-side-c { display: flex; flex-direction: column; gap: 0.42rem; min-width: 0; }
+.shx-row-c { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; min-width: 0; }
+.shx-row-c .rv { font-size: calc(var(--shx-num, 1.2rem) * 0.92); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: baseline; gap: 0.2rem; min-width: 0; max-width: 58%; overflow: hidden; }
+.shx-row-c .lbl-wrap, .shx-item-e .lbl-wrap { min-width: 0; flex: 0 1 auto; }
+
+/* 方案 D：无底色三栏极简分隔线 */
+.shx-div-d { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); padding: 0.15rem 0 0.1rem; }
+.shx-col-d { min-width: 0; padding: 0.1rem 0.5rem; display: flex; flex-direction: column; gap: 0.16rem; }
+.shx-col-d:first-child { padding-left: 0.1rem; }
+.shx-col-d:last-child { padding-right: 0.1rem; }
+.shx-col-d + .shx-col-d { border-left: 1px solid var(--border); }
+.shx-div-d .shx-lbl { font-size: 0.71rem; }
+.shx-div-d .shx-val { font-size: calc(var(--shx-num, 1.2rem) * 1.06); }
+
+/* 方案 E：标签左数值右整齐列表 */
+.shx-list-e { background: var(--panel-soft); border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); border-radius: 0.62rem; padding: 0.12rem 0.7rem; display: flex; flex-direction: column; }
+.shx-item-e { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0; min-width: 0; }
+.shx-item-e + .shx-item-e { border-top: 1px dashed color-mix(in srgb, var(--border) 80%, transparent); }
+.shx-item-e .ev { font-size: calc(var(--shx-num, 1.2rem) * 0.98); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: baseline; gap: 0.2rem; min-width: 0; max-width: 62%; overflow: hidden; }
+
+/* 通用底部精简行 */
+.shx-foot-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.7rem; font-size: 0.75rem; color: var(--muted); }
+.shx-probe-chip { font-size: 0.72rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.25rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.shx-probe-chip.ok::before { content: ''; width: 0.38rem; height: 0.38rem; border-radius: 50%; background: var(--success); }
+.shx-probe-chip.bad { color: var(--fail); }
+.shx-probe-chip.bad::before { content: ''; width: 0.38rem; height: 0.38rem; border-radius: 50%; background: var(--fail); }
+
+/* 预览过滤 chips */
+.filter-chips { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.chip-btn { border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer; font-weight: 600; }
+.chip-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* 模态框与 Toast */
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1.2rem; }
+.modal-mask.open { display: flex; }
+.modal-box { background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius); max-width: 50rem; width: 100%; max-height: 86dvh; display: flex; flex-direction: column; box-shadow: 0 1.5rem 4rem rgba(0,0,0,0.4); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); font-weight: 700; }
+.modal-body { padding: 1rem 1.1rem; overflow-y: auto; font-size: 0.86rem; line-height: 1.6; }
+.modal-body pre { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.8rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; }
+.modal-body table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 0.9rem; font-size: 0.8rem; }
+.modal-body th, .modal-body td { border: 1px solid var(--border); padding: 0.42rem 0.55rem; text-align: left; vertical-align: top; }
+.modal-body th { background: var(--panel-soft); }
+.toast { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 120; background: var(--panel); border: 1px solid var(--success); color: var(--text); padding: 0.65rem 1rem; border-radius: 0.7rem; box-shadow: var(--shadow); font-size: 0.85rem; opacity: 0; transform: translateY(0.5rem); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.err-banner { display: none; background: #7f1d1d; color: #fff; padding: 0.7rem 1rem; font-family: var(--font-mono); font-size: 0.8rem; white-space: pre-wrap; }
+@media (max-width: 980px) {
+  .wb-body { grid-template-columns: 1fr; }
+  .wb-sidebar { position: static; max-height: none; }
+}
+
+/* ================= 1:1 正式程序界面还原预览（official 模式） ================= */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+
+.demo-bar {
+  display: flex !important;
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  padding: 0.5rem 1rem;
+  background: #0b1020;
+  border-bottom: 1px dashed #3b4b73;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+.demo-bar-left, .demo-bar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+.demo-tag { font-weight: 700; color: #fbbf24; margin-right: 0.2rem; }
+.demo-bar select {
+  background: #182238; color: #e2e8f0; border: 1px solid #344566;
+  border-radius: 0.45rem; padding: 0.28rem 0.5rem; font-size: 0.8rem; cursor: pointer;
+}
+.demo-bar .btn { font-size: 0.78rem; padding: 0.28rem 0.6rem; }
+
+body.official-preview-mode { background: #0d1320; }
+body.official-preview-mode[data-theme="light"] { background: #f3f5fb; }
+#wbHeader { display: none !important; }
+body.official-preview-mode .wb-sidebar { display: none !important; }
+body.official-preview-mode .wb-body { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+
+.official-shell {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 1.4vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: calc(100dvh - 2.6rem);
+  background: var(--bg);
+  color: var(--text);
+}
+.official-shell .brand { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+.official-shell .brand-logo { flex: 0 0 auto; display: flex; align-items: center; }
+.official-shell .brand-text h1 { margin: 0; font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 700; letter-spacing: -0.01em; }
+.official-shell .brand-sub { font-weight: 500; font-size: 0.78em; color: var(--muted); margin-left: 0.35rem; }
+.official-shell .brand-text p { margin: 0.15rem 0 0; }
+.official-shell .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.official-shell .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.official-shell .edge-badge {
+  font-size: 0.78rem; padding: 0.28rem 0.65rem; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+}
+.official-shell .edge-badge.ok { color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
+
+/* 顶栏新增主题下拉列表：插在 #btnTheme 右侧、⚙ 设置 左侧；严格同高、原生下拉弹层跟随深浅色 */
+.top-select {
+  height: 2.33rem;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 0 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  max-width: 100%;
+}
+.top-select:hover { border-color: var(--border-strong); filter: brightness(1.05); }
+.top-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.official-shell .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow); }
+.official-shell .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.official-shell .hero-title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.8rem; }
+.official-shell .hero-title-row h2 { margin: 0; font-size: 1.15rem; }
+.official-shell .stat-pills { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.official-shell .stat-pill { display: flex; align-items: baseline; gap: 0.45rem; padding: 0.45rem 0.85rem; border-radius: 0.75rem; background: var(--panel-soft); border: 1px solid var(--border); }
+.official-shell .stat-num { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.official-shell .stat-label { font-size: 0.83rem; color: var(--muted); }
+.official-shell .st-success .stat-num { color: var(--success); }
+.official-shell .st-already .stat-num { color: var(--already); }
+.official-shell .st-fail .stat-num { color: var(--fail); }
+.official-shell .st-wait .stat-num { color: var(--wait); }
+.official-shell .hero-hint { margin: 0.85rem 0 0; }
+.official-shell .hero-right { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; }
+.official-shell .run-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.official-shell .run-controls .btn-primary { flex: 1 1 auto; }
+.official-shell .hero-sub-actions { display: flex; justify-content: flex-end; }
+.official-shell .btn-lg { padding: 0.68rem 1.2rem; font-size: 1rem; border-radius: 0.75rem; }
+.official-shell .btn-link { background: transparent; color: var(--muted); font-weight: 500; padding: 0.2rem 0; text-decoration: underline; text-underline-offset: 3px; }
+.official-shell .tabs { display: flex; gap: 0.4rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.official-shell .tab { background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; padding: 0.65rem 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; }
+.official-shell .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.official-shell .count-badge { background: var(--primary-soft); color: var(--primary); font-size: 0.76rem; padding: 0.05rem 0.45rem; border-radius: 999px; }
+.official-shell .count-badge.soft { background: var(--panel-soft); color: var(--muted); }
+.official-shell .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.official-shell .chip { background: var(--panel); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.84rem; cursor: pointer; }
+.official-shell .chip.active { background: var(--primary-soft); color: var(--primary); border-color: rgba(99, 102, 241, 0.4); font-weight: 600; }
+
+/* 统一体检状态行（橙框）：每张卡片固定都有、位置一致；右侧合并「上次时间」，彻底删除凭据摘要行 */
+.shx-off-status-row {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.35rem;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.shx-off-probe {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shx-off-dot { flex: 0 0 auto; width: 0.44rem; height: 0.44rem; border-radius: 999px; display: inline-block; }
+.shx-off-dot.dot-ok { background: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.14); }
+.shx-off-dot.dot-warn { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.14); }
+.shx-off-dot.dot-bad { background: #f43f5e; box-shadow: 0 0 0 2px rgba(244,63,94,0.14); }
+.shx-off-dot.dot-none { background: transparent; border: 1.5px solid var(--muted); opacity: 0.75; box-sizing: border-box; }
+.shx-off-probe.st-none { color: var(--muted); opacity: 0.85; }
+.shx-off-probe.st-bad { color: var(--fail); }
+.shx-off-last { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.76rem; color: var(--muted); }
+.shx-off-fail { font-size: 0.79rem; color: var(--fail); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .official-shell .hero { grid-template-columns: 1fr; }
+  .top-select { flex: 1 1 auto; min-width: 10rem; }
+}
+
+
+/* ===== AgentHub v3 同步正式版品牌 / 纯净下拉 / 页脚微信悬停卡样式（与正式 styles.css 1:1） ===== */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+.official-shell .brand-logo-img { width: 2.75rem; height: 2.75rem; display: block; flex: 0 0 auto; border-radius: 16.8%; }
+.top-select {
+  height: 2.33rem;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 0 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  max-width: 100%;
+  width: auto;
+  flex: 0 0 auto;
+}
+.top-select:hover { border-color: var(--border-strong); filter: none; }
+.official-shell .footer {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.5rem 1.5rem; flex-wrap: wrap;
+  padding: 0.55rem 0.2rem 0.25rem; font-size: 0.77rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.4rem;
+}
+.official-shell .footer code {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  background: var(--panel-soft); color: var(--text);
+  padding: 0.06rem 0.32rem; border-radius: 0.3rem; font-size: 0.73rem;
+}
+@media (max-width: 760px) {
+  .top-select { min-width: 0; flex: 0 0 auto; }
+}
+/* 页脚署名与微信悬停小卡片 */
+.author-credit-wrap { position: relative; display: inline-flex; align-items: center; }
+.author-credit { cursor: default; border-bottom: 1px dashed var(--border-strong); padding-bottom: 0.05rem; transition: color .15s ease, border-color .15s ease; }
+.author-credit-wrap:hover .author-credit, .author-credit-wrap:focus-within .author-credit { color: var(--primary); border-bottom-color: var(--primary); }
+.author-credit:focus-visible { outline: none; }
+.wechat-card {
+  position: absolute;
+  bottom: calc(100% + 0.7rem);
+  right: 0;
+  z-index: 80;
+  width: 13.25rem;
+  box-sizing: border-box;
+  padding: 0.8rem 0.8rem 0.7rem;
+  border-radius: 0.85rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.28), 0 0.2rem 0.6rem rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.3rem);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+.wechat-card::before { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 1rem; background: transparent; }
+.wechat-card::after {
+  content: ''; position: absolute; top: 100%; right: 2rem; margin-top: -0.35rem;
+  border: 0.38rem solid transparent; border-top-color: var(--panel);
+}
+.author-credit-wrap:hover .wechat-card, .author-credit-wrap:focus-within .wechat-card {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+}
+.wechat-card-title { font-size: 0.84rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+.wechat-qr-box { display: block; background: #ffffff; padding: 0.45rem; border-radius: 0.65rem; line-height: 0; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08); }
+.wechat-qr-box img { display: block; width: 10.8rem; height: 10.8rem; max-width: 100%; }
+.wechat-card-sub { font-size: 0.73rem; color: var(--muted); }
+
+
+/* v4: 官方 LOGO 与平台自检页工整排版（与正式 exe styles.css 同步） */
+.plat-logo-avatar { background: transparent; padding: 0; overflow: hidden; border: 1px solid var(--border); text-shadow: none; font-size: 0; }
+.plat-logo-avatar.plat-logo-lg { width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; }
+.plat-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.conn-intro { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: nowrap; margin-bottom: 1rem; }
+.conn-intro > div { flex: 1 1 auto; min-width: 0; }
+.conn-intro h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.conn-intro p { margin: 0; max-width: 64rem; }
+#btnConnRefresh { flex: 0 0 auto; white-space: nowrap; }
+.platforms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 0.9rem; align-items: stretch; }
+.plat-card { display: flex; flex-direction: column; gap: 0.65rem; box-shadow: none; height: 100%; }
+.plat-card-head { display: flex; align-items: center; gap: 0.65rem; min-width: 0; min-height: 3rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border); }
+.plat-card .acc-name { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.plat-key-line { font-size: 0.75rem; color: var(--muted); margin-top: 0.08rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; font-family: var(--font-mono, monospace); }
+.plat-card-head .conn-pill { margin-left: auto; }
+.conn-pill { font-size: 0.76rem; padding: 0.22rem 0.55rem; border-radius: 999px; white-space: nowrap; flex: 0 0 auto; }
+.conn-pill.ok { background: var(--success-soft); color: #16a34a; }
+html[data-theme="dark"] .conn-pill.ok { color: #4ade80; }
+.conn-pill.bad { background: var(--fail-soft); color: #e11d48; }
+html[data-theme="dark"] .conn-pill.bad { color: #fb7185; }
+.conn-pill.unknown { background: var(--panel-soft); color: var(--muted); }
+.plat-kv-list { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.plat-kv { font-size: 0.83rem; display: flex; gap: 0.5rem; align-items: center; min-width: 0; line-height: 1.5; }
+.plat-kv:not(.plat-kv-desc) { height: 1.5rem; }
+.plat-kv b { flex: 0 0 4.2rem; width: 4.2rem; color: var(--muted); font-weight: 500; line-height: 1.5; white-space: nowrap; }
+.plat-kv > span { flex: 1 1 auto; min-width: 0; }
+.plat-kv.plat-kv-desc { align-items: flex-start; }
+.kv-ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; height: 3em; color: var(--muted); }
+.kv-mono { font-variant-numeric: tabular-nums; }
+.kv-sep { font-style: normal; margin: 0 0.3rem; opacity: 0.6; }
+.plat-card-actions { margin-top: auto; justify-content: flex-start; }
+
+.remark-edit-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; padding: 0; border: none; border-radius: 0.35rem; background: transparent; color: var(--muted); cursor: pointer; opacity: 0.5; transition: opacity .15s, background .15s, color .15s; }
+.acc-card:hover .remark-edit-btn, .remark-edit-btn:hover, .remark-edit-btn:focus-visible { opacity: 1; }
+.remark-edit-btn:hover, .remark-edit-btn:focus-visible { background: var(--panel-soft); color: var(--primary); outline: none; }
+.remark-popover { position: fixed; z-index: 1800; width: 21rem; max-width: calc(100vw - 1rem); background: var(--panel); color: var(--text); border: 1px solid var(--border-strong, var(--border)); border-radius: 0.8rem; box-shadow: 0 12px 32px rgba(0,0,0,0.28); padding: 0.85rem; }
+.remark-popover.hidden { display: none !important; }
+.remark-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; }
+.remark-pop-title { font-weight: 700; font-size: 0.92rem; }
+.remark-pop-close { border: none; background: transparent; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; padding: 0 0.2rem; }
+.remark-input-wrap { position: relative; }
+.remark-pop-input { width: 100%; box-sizing: border-box; padding-right: 3.2rem; }
+.remark-count { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--muted); pointer-events: none; }
+.remark-count.over { color: #e11d48; font-weight: 700; }
+.remark-pop-tip { margin: 0.45rem 0 0.3rem; font-size: 0.75rem; color: var(--muted); line-height: 1.45; }
+.remark-pop-orig { margin: 0 0 0.6rem; font-size: 0.75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remark-pop-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+</style>
+</head>
+<body data-theme="dark">
+<div class="err-banner" id="errBanner"></div>
+
+<!-- ===== 顶部导航栏 ===== -->
+<div class="demo-bar" id="demoBar">
+  <div class="demo-bar-left">
+    <span class="demo-tag">Demo 预览控制条（仅调试面板用，正式 exe 不显示此条）</span>
+    <div class="seg">
+      <button type="button" data-bar-view="official">正式界面还原（默认）</button>
+      <button type="button" data-bar-view="gallery">多方案总览</button>
+      <button type="button" data-bar-view="focus">参数微调</button>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:0.3rem">数据场景
+      <select id="barScenario">
+        <option value="daily">日常混合（8张卡）</option>
+        <option value="must">只看 WB+豆包两家</option>
+        <option value="probe_only">只体检未签到</option>
+        <option value="extreme">极端数字抗压</option>
+      </select>
+    </label>
+    <label style="display:inline-flex;align-items:center;gap:0.3rem">数据模式
+      <select id="barMode">
+        <option value="pure">纯前端优化</option>
+        <option value="backend">前端+后端小配合</option>
+      </select>
+    </label>
+  </div>
+  <div class="demo-bar-right">
+    <button type="button" class="btn btn-secondary btn-sm" id="btnBarQuickTheme" title="与正式界面右上角深色/浅色按钮完全一致（热切换、不重绘卡片）">切换深/浅色</button>
+    <span id="barWbTools" style="display:none;align-items:center;gap:0.4rem;flex-wrap:wrap">
+      <label id="barSchemeWrap" style="display:inline-flex;align-items:center;gap:0.3rem">微调方案
+        <select id="barSchemeFocus">
+          <option value="A">A · 三格宫格</option>
+          <option value="B">B · 胶囊徽章</option>
+          <option value="C">C · 主副分层</option>
+          <option value="D">D · 极简分栏</option>
+          <option value="E">E · 整齐列表</option>
+          <option value="orig">原版样式</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnBarCmpOrig">上下对比原版</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnBarWbTheme">工作台底色：深色</button>
+    </span>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnBarChangeLog">落地改动清单</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btnBarCopyNote">生成留言+配置发豆包</button>
+  </div>
+</div>
+<header class="wb-header" id="wbHeader">
+  <div class="wb-header-top">
+    <div class="wb-brand">
+      <span class="wb-logo" style="padding:0;overflow:hidden;background:transparent;border-radius:16.8%"><img src="assets/brand_logo.png" alt="" style="width:100%;height:100%;display:block;border-radius:16.8%"></span>
+      <div>
+        <h1 class="wb-title">AgentHub 卡片主题与指标预览 <span style="font-weight:500;color:var(--muted);font-size:0.85em">· 与正式 exe v3.2.4-agenthub.3 一致（含账号备注）</span></h1>
+        <div class="wb-sub">正式界面还原视图已与 AgentHub 正式 exe 1:1 对齐 · 纯净下拉名（三格宫格/主副分层/极简分栏/整齐列表）· 页脚微信悬停卡</div>
+      </div>
+      <span class="demo-badge" style="background:rgba(34,197,94,0.15);color:#16a34a;border-color:rgba(34,197,94,0.35)">v3 · 已同步正式 exe</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="btnChangeLog">落地改动清单</button>
+      <button class="btn btn-ghost btn-sm" id="btnCopyNote">生成留言+配置发豆包</button>
+      <button class="btn btn-primary btn-sm" id="btnExport">复制定稿配置</button>
+    </div>
+  </div>
+  <div class="wb-nav">
+    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+      <div class="seg" id="viewSeg">
+        <button data-view="gallery" class="active">全部方案总览对比</button>
+        <button data-view="focus">单方案精调预览</button>
+      </div>
+      <div class="seg scheme-seg" id="schemeSeg">
+        <button data-scheme="A" class="active">A 三格宫格</button>
+        <button data-scheme="B">B 胶囊徽章</button>
+        <button data-scheme="C">C 主副分层</button>
+        <button data-scheme="D">D 极简分栏</button>
+        <button data-scheme="E">E 整齐列表</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+      <span style="font-size:0.78rem;color:var(--muted)">主题：</span>
+      <div class="seg" id="themeSeg">
+        <button data-theme-val="dark" class="active">深色</button>
+        <button data-theme-val="light">浅色</button>
+        <button data-theme-val="both">深浅并排</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wb-body">
+  <!-- ===== 左侧参数面板 ===== -->
+  <aside class="wb-sidebar">
+    <details class="ctrl-group" open>
+      <summary>1. 数据场景与落地范围</summary>
+      <div class="ctrl-body">
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optScenario">数据场景预设</label>
+          <select id="optScenario">
+            <option value="daily">日常真实混合（WB/豆包 + 各状态 8 张卡）</option>
+            <option value="must">只看两家：WorkBuddy + 豆包（6 张）</option>
+            <option value="probe_only">只体检未签到（看体检数据能否上卡）</option>
+            <option value="extreme">抗压测试：超长昵称 / 百万余额 / 长报错</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label">数据来源 / 落地范围</div>
+          <div class="radio-cards" id="modeRadios">
+            <label class="radio-card active" data-mode="pure">
+              <div class="rc-title"><input type="radio" name="dmode" value="pure" checked>纯前端优化（只改界面 JS/CSS）</div>
+              <div class="rc-desc">不动任何 Python 后端：重排卡片样式 + 放开「今日已签」积分显示 + 从现有签到/体检消息里解析连签、额度和积分。</div>
+            </label>
+            <label class="radio-card" data-mode="backend">
+              <div class="rc-title"><input type="radio" name="dmode" value="backend">前端 + 后端小配合（数据最全最准）</div>
+              <div class="rc-desc">在纯前端基础上：体检也回写余额、连签走结构化字段不靠猜文字、豆包已签回传今日额度，不碰历史数据库表结构。</div>
+            </label>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="optIncludeAlready"><span>「今日已签」状态也显示今日积分/已领收益</span></label>
+        <label class="chk"><input type="checkbox" id="optPureProbe"><span>从「今日体检」消息里解析余额/连签补充上卡（纯前端可用）</span></label>
+        <label class="chk"><input type="checkbox" id="optClaimHint"><span>未签但读到可领额度时显示「可领 +X」提示（不混同已领）</span></label>
+      </div>
+    </details>
+
+    <details class="ctrl-group" open>
+      <summary>2. 标签文字与单位</summary>
+      <div class="ctrl-body">
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optBalLabel">第一格标签</label>
+          <select id="optBalLabel">
+            <option value="auto">按平台真实含义（推荐：积分余额 / 剩余额度 / Credits）</option>
+            <option value="points">统一叫「积分余额」</option>
+            <option value="bal">统一叫「余额」</option>
+            <option value="mix">统一叫「余额/额度」（原版写法）</option>
+            <option value="custom">使用下方自定义标签</option>
+          </select>
+          <input type="text" id="optCustomBal" placeholder="自定义标签，如：账户积分" style="display:none">
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optPtsLabel">第二格标签（今日积分）</label>
+          <select id="optPtsLabel">
+            <option value="fixed">固定叫「今日积分」（最统一）</option>
+            <option value="auto">智能：未领叫「今日积分」，已领叫「今日已领」</option>
+            <option value="claim">固定叫「今日已领」</option>
+            <option value="income">固定叫「今日收益」</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optStreakLabel">第三格标签</label>
+          <input type="text" id="optStreakLabel" value="连续天数" maxlength="10">
+        </div>
+        <label class="chk"><input type="checkbox" id="optUnitSmart"><span>单位跟着平台走（豆包=额度、Qoder=Credits、其余=积分）</span></label>
+        <label class="chk"><input type="checkbox" id="optShowUnit"><span>数值后面带小字单位（如「12 天」「12,480 积分」；默认关闭更清爽，开启后自动缩字号防截断）</span></label>
+      </div>
+    </details>
+
+    <details class="ctrl-group" open>
+      <summary>3. 排版与视觉细节</summary>
+      <div class="ctrl-body">
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optNumSize"><span>指标数值字号</span><span class="mono" id="lblNumSize">1.28rem</span></label>
+          <input type="range" id="optNumSize" min="1.0" max="1.6" step="0.02" value="1.2">
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optIconMode">小图标风格</label>
+          <select id="optIconMode">
+            <option value="svg">线性小图标（精致克制 · 推荐）</option>
+            <option value="emoji">Emoji 图标（活泼）</option>
+            <option value="none">不要图标（最干净）</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optTone">数字配色</label>
+          <select id="optTone">
+            <option value="mixed">语义色点缀（余额白/深色、今日绿、连签橙 · 推荐）</option>
+            <option value="allText">全部主文字色（最素净）</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optMetricsPos">指标区位置</label>
+          <select id="optMetricsPos">
+            <option value="top">紧跟卡片标题下方（第一视觉焦点 · 推荐）</option>
+            <option value="afterMsg">放在消息文字之后（保持原版顺序）</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optEmptyMode">无数据时怎么显示</label>
+          <select id="optEmptyMode">
+            <option value="dash">显示「—」占位对齐（卡片整齐等高）</option>
+            <option value="dim">显示淡色「—」（更弱化）</option>
+            <option value="hide">隐藏这一项（格子变少）</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optTimePos">「上次/更新时间」放哪</label>
+          <select id="optTimePos">
+            <option value="foot">合并进底部凭据信息行右侧（最省高度）</option>
+            <option value="sub">放在右上角状态胶囊下方小字</option>
+            <option value="metrics">指标区下方独立一行小字</option>
+            <option value="none">不显示更新时间</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="optShowSub"><span>格子内显示底部辅助小字（如更新时间、历史值标注）</span></label>
+        <label class="chk"><input type="checkbox" id="optShowSource"><span>标签旁小字标来源「签 / 检」（Demo 辅助开关，定稿建议关闭，靠悬停提示看来源）</span></label>
+      </div>
+    </details>
+
+    <details class="ctrl-group" open>
+      <summary>4. 消除重复文案（治「一句话说三遍」）</summary>
+      <div class="ctrl-body">
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optMsgMode">灰底消息框怎么改</label>
+          <select id="optMsgMode">
+            <option value="slim">精简轻提示（去掉大灰框，纯重复空话自动收起 · 推荐）</option>
+            <option value="box">保留灰底消息框，但精简重复数字</option>
+            <option value="full">完全保留原版灰底消息框（方便对比）</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="optDedupMsg"><span>消息里剔除已经在指标格展示的余额 / 积分 / 连签数字（悬停看原文）</span></label>
+        <label class="chk"><input type="checkbox" id="optDedupProbe"><span>「最近体检：凭据有效…」长句精简成一行小圆点状态（悬停看原文）</span></label>
+        <div class="ctrl-hint">提示：鼠标悬停在「状态胶囊」或「指标格」上，随时可查看未删减的完整原始返回消息。</div>
+      </div>
+    </details>
+
+    <details class="ctrl-group">
+      <summary>5. 预览宽度与挤压测试</summary>
+      <div class="ctrl-body">
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optCardMin"><span>网格最小列宽</span><span class="mono" id="lblCardMin">300px</span></label>
+          <input type="range" id="optCardMin" min="265" max="420" step="1" value="336">
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optGridCols">列数模式</label>
+          <select id="optGridCols">
+            <option value="0">自适应（跟正式程序一致）</option>
+            <option value="2">固定 2 列</option>
+            <option value="3">固定 3 列</option>
+            <option value="4">固定 4 列（窄卡片挤压测试）</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label class="ctrl-label" for="optFilter">平台筛选</label>
+          <select id="optFilter">
+            <option value="all">全部平台</option>
+            <option value="core">只看 WorkBuddy + 豆包</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.2rem">
+          <button class="btn btn-ghost btn-sm" id="btnResetOpt" style="flex:1">恢复默认参数</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label" style="margin-bottom:0.35rem">定稿后想跟我说的话 / 调整意见</div>
+      <textarea id="optNote" rows="3" placeholder="例如：喜欢方案 A，余额标签统一叫积分余额，连签不要火焰图标，其他按默认…" style="width:100%;background:var(--bg-soft);border:1px solid var(--border);border-radius:0.5rem;color:var(--text);padding:0.5rem;font-size:0.8rem;resize:vertical"></textarea>
+      <div class="ctrl-hint" style="margin-top:0.35rem">可以直接在对话里告诉我意见，也可以点右上角「生成留言+配置发豆包」一键复制给我。</div>
+    </div>
+  </aside>
+
+  <!-- ===== 主预览区 ===== -->
+  <main class="wb-main" id="mainArea"></main>
+</div>
+
+<!-- 模态框 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modalTitle">标题</span>
+      <button class="btn btn-ghost btn-sm" id="modalClose">关闭</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 备注快捷编辑气泡（挂在 body 下，独立于卡片网格，重绘卡片不会打断输入或丢焦点） -->
+<div class="remark-popover hidden" id="demoRemarkPopover" role="dialog" aria-label="设置卡片备注">
+  <div class="remark-pop-head">
+    <span class="remark-pop-title">设置卡片备注</span>
+    <button type="button" class="remark-pop-close" id="demoRemarkPopoverClose" title="取消 (Esc)" aria-label="关闭">×</button>
+  </div>
+  <div class="remark-input-wrap">
+    <input type="text" class="input remark-pop-input" id="demoRemarkPopoverInput" maxlength="40" placeholder="例如：豆包大号（工作用）" autocomplete="off">
+    <span class="remark-count" id="demoRemarkPopoverCount">0/20</span>
+  </div>
+  <p class="remark-pop-tip">最多 20 字（汉字、emoji 均按 1 字算）；留空保存即恢复默认名称。超长单行省略，悬停看全文。</p>
+  <p class="remark-pop-orig">默认名称：<span class="mono" id="demoRemarkPopoverOrig"></span></p>
+  <div class="remark-pop-actions">
+    <button type="button" class="btn btn-primary btn-sm" id="demoRemarkPopoverSave">保存</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="demoRemarkPopoverCancel">取消</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  window.addEventListener('error', function (e) {
+    var b = document.getElementById('errBanner');
+    b.style.display = 'block';
+    b.textContent = 'JS Error: ' + (e.message || '') + '\n' + (e.filename || '') + ':' + (e.lineno || '');
+  });
+
+  /* ================= 基础常量（与正式程序完全一致） ================= */
+  const PALETTE = {
+    workbuddy: ['WB', 'linear-gradient(135deg,#10a37f,#0ea5e9)', 'WorkBuddy'],
+    doubao: ['豆', 'linear-gradient(135deg,#3b82f6,#06b6d4)', '豆包'],
+    teleagent: ['TA', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'TeleAgent'],
+    raccoon: ['浣', 'linear-gradient(135deg,#f59e0b,#ef4444)', '小浣熊'],
+    loomy: ['Lo', 'linear-gradient(135deg,#6366f1,#a855f7)', 'Loomy'],
+    astudio: ['AS', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'AStudio'],
+    trae: ['Tr', 'linear-gradient(135deg,#111827,#4f46e5)', 'Trae Solo'],
+    qoder: ['Qo', 'linear-gradient(135deg,#7c3aed,#4f46e5)', 'Qoder'],
+    minimax: ['MM', 'linear-gradient(135deg,#ef4444,#f97316)', 'MiniMax'],
+    huawei: ['华', 'linear-gradient(135deg,#dc2626,#ef4444)', '华为码道'],
+    zhipu: ['智', 'linear-gradient(135deg,#2563eb,#7c3aed)', '智谱清言'],
+    dumate: ['搭', 'linear-gradient(135deg,#2563eb,#06b6d4)', '百度搭子'],
+  };
+  const STATUS_LABEL = { success: '签到成功', already: '今日已签', fail: '失败', wait: '待开窗/无入口' };
+
+  const ICONS = {
+    bal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#818cf8"><rect x="2.5" y="5.5" width="19" height="14" rx="3"/><path d="M16 12h.01M2.5 9.5h19"/></svg>',
+    pts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#22c55e"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    streak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#f59e0b"><path d="M12 3c.5 3.5-2 4.8-2 7a2 2 0 0 0 4 .2c1.6 1.3 3 3.3 3 5.3a5 5 0 0 1-10 0c0-4.5 4-7.5 5-12.5z"/></svg>',
+  };
+  const EMOJIS = { bal: '💳', pts: '✨', streak: '🔥' };
+
+  function iconHtml(kind) {
+    const m = S.opt.iconMode;
+    if (m === 'svg') return ICONS[kind];
+    if (m === 'emoji') return '<span style="font-size:0.8rem;line-height:1">' + EMOJIS[kind] + '</span>';
+    return '';
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function platInfo(key) { return PALETTE[key] || ['?', 'linear-gradient(135deg,#64748b,#475569)', key]; }
+  const LOGO_URLS = {"qoder": "../desktop/src/static/logos/qoder.png", "teleagent": "../desktop/src/static/logos/teleagent.png", "huawei": "../desktop/src/static/logos/huawei.png", "workbuddy": "../desktop/src/static/logos/workbuddy.png", "dumate": "../desktop/src/static/logos/dumate.png", "trae": "../desktop/src/static/logos/trae.png", "zhipu": "../desktop/src/static/logos/zhipu.png", "astudio": "../desktop/src/static/logos/astudio.png", "raccoon": "../desktop/src/static/logos/raccoon.png", "minimax": "../desktop/src/static/logos/minimax.png", "loomy": "../desktop/src/static/logos/loomy.png", "doubao": "../desktop/src/static/logos/doubao.png"};
+  const DEMO_PLATFORMS = [{"key": "workbuddy", "name": "WorkBuddy", "auth_mode": "oauth", "desc": "腾讯 CodeBuddy / WorkBuddy 每日签到积分（支持国内版与国际版）", "variants": [{"value": "cn", "label": "国内版 (codebuddy.cn)"}, {"value": "ai", "label": "国际版 (workbuddy.ai)"}], "http": 200, "ms": 96, "detail": "接口可达（匿名请求正常返回）"}, {"key": "doubao", "name": "豆包", "auth_mode": "browser", "desc": "网页版豆包每日签到（V3.2.3 新协议 · Edge 页面 SDK 签名）", "variants": [], "http": 200, "ms": 112, "detail": "接口可达（匿名请求正常返回）"}, {"key": "teleagent", "name": "TeleAgent", "auth_mode": "browser", "desc": "天翼云 TeleAgent 每日任务积分（协议补全自 V3.2.3）", "variants": [], "http": 401, "ms": 138, "detail": "接口可达（匿名握手返回鉴权响应，端点在线）"}, {"key": "raccoon", "name": "小浣熊", "auth_mode": "browser", "desc": "商汤小浣熊 Raccoon 每日积分发放（拒绝游客态）", "variants": [], "http": 401, "ms": 154, "detail": "接口可达（匿名握手返回鉴权响应，端点在线）"}, {"key": "loomy", "name": "Loomy", "auth_mode": "browser", "desc": "讯飞 Loomy 每日登录积分（协议补全自 V3.2.3，修复 100002 误判）", "variants": [], "http": 200, "ms": 168, "detail": "接口可达（匿名请求正常返回）"}, {"key": "astudio", "name": "AStudio", "auth_mode": "browser", "desc": "讯飞星辰 AStudio 每日弹窗奖励（协议补全自 V3.2.3）", "variants": [], "http": 200, "ms": 205, "detail": "接口可达（匿名请求正常返回）"}, {"key": "trae", "name": "Trae", "auth_mode": "browser", "desc": "Trae 国内版 / 海外版每日登录积分（支持本机 Trae 会话导入）", "variants": [{"value": "cn", "label": "国内版 (trae.cn)"}, {"value": "global", "label": "国际版 (trae.ai)"}], "http": 200, "ms": 186, "detail": "接口可达（匿名请求正常返回）"}, {"key": "qoder", "name": "Qoder", "auth_mode": "oauth", "desc": "阿里 Qoder 每日权益领取（官方 PKCE 设备授权流）", "variants": [], "http": 401, "ms": 243, "detail": "接口可达（匿名握手返回鉴权响应，端点在线）"}, {"key": "minimax", "name": "MiniMax", "auth_mode": "browser", "desc": "MiniMax Agent 每日签到（官方 OAuth + yy/x-signature 签名，支持本机客户端直读）", "variants": [], "http": 401, "ms": 221, "detail": "接口可达（匿名握手返回鉴权响应，端点在线）"}, {"key": "huawei", "name": "华为码道", "auth_mode": "browser", "desc": "华为 DevCloud 码道 CodeArts 每日活动积分", "variants": [], "http": 200, "ms": 176, "detail": "接口可达（匿名请求正常返回）"}, {"key": "zhipu", "name": "智谱清言", "auth_mode": "browser", "desc": "智谱清言 chatglm.cn 每日登录积分（本地 X-Sign 签名）", "variants": [], "http": 401, "ms": 199, "detail": "接口可达（匿名握手返回鉴权响应，端点在线）"}, {"key": "dumate", "name": "百度搭子", "auth_mode": "browser", "desc": "百度智能云 DuMate 每日登录奖励（BDUSS + bce-user-info）", "variants": [], "http": 200, "ms": 132, "detail": "接口可达（匿名请求正常返回）"}];
+  function demoPlatLogoHtml(key, cls, label) {
+    const u = LOGO_URLS[key];
+    const pi = platInfo(key);
+    if (!u) return '<div class="plat-avatar" style="background:' + pi[1] + '">' + esc(pi[0]) + '</div>';
+    return '<div class="plat-avatar plat-logo-avatar' + (cls ? ' ' + cls : '') + '" title="' + esc(label || pi[2]) + '"><img class="plat-logo-img" src="' + u + '" alt="' + esc(label || pi[2]) + '" draggable="false"></div>';
+  }
+  function demoPlatformsInnerHtml() {
+    return '<div class="conn-intro panel"><div><h3>12 平台接入清单与匿名接口自检</h3><p class="muted small">以下 12 个平台均已接入协议级签到与只读体检。匿名接口自检仅探测接口可达性，不会使用你的账号凭据（401 为正常鉴权拦截，表示端点在线）。</p></div>' +
+      '<button class="btn btn-secondary" id="btnConnRefresh" type="button">↻ 重新自检 12 平台</button></div>' +
+      '<div id="platformsGrid" class="platforms-grid">' +
+      DEMO_PLATFORMS.map(p => {
+        const pi = platInfo(p.key);
+        const txt = '接口在线 · ' + p.ms + 'ms';
+        const authFull = p.auth_mode === 'oauth' ? '官方 OAuth 授权 + 纯 HTTP 协议直连（无需常驻浏览器）' : '网页登录采集 Cookie/Token + 协议 / 页面签名直连';
+        const authShort = p.auth_mode === 'oauth' ? '官方 OAuth 授权' : '网页登录采集';
+        const variants = p.variants || [];
+        const vsFull = variants.map(v => v.label).join(' / ');
+        const vsShort = variants.length ? variants.map(v => String(v.label || '').split(/[\s(（]/)[0]).join(' / ') : '标准版本';
+        const descFull = p.desc || '平台每日签到接口协议直连';
+        const connFull = 'HTTP ' + p.http + ' · ' + p.detail;
+        return '<div class="panel plat-card" data-plat-card="' + esc(p.key) + '">' +
+          '<div class="plat-card-head">' +
+            demoPlatLogoHtml(p.key, 'plat-logo-lg', p.name || pi[2]) +
+            '<div class="acc-title">' +
+              '<div class="acc-name-row"><span class="acc-name" title="' + esc(p.name || pi[2]) + '">' + esc(p.name || pi[2]) + '</span></div>' +
+              '<div class="plat-key-line mono">' + esc(p.key) + '</div>' +
+            '</div>' +
+            '<span class="conn-pill ok" title="' + esc(connFull) + '">' + esc(txt) + '</span>' +
+          '</div>' +
+          '<div class="plat-kv-list">' +
+            '<div class="plat-kv" title="' + esc(authFull) + '"><b>接入方式</b><span class="kv-ellipsis">' + esc(authShort) + '</span></div>' +
+            '<div class="plat-kv" title="' + esc(vsFull || vsShort) + '"><b>版本支持</b><span class="kv-ellipsis">' + esc(vsShort) + '</span></div>' +
+            '<div class="plat-kv plat-kv-desc" title="' + esc(descFull) + '"><b>协议说明</b><span class="kv-clamp2">' + esc(descFull) + '</span></div>' +
+            '<div class="plat-kv" title="' + esc(connFull) + '"><b>匿名自检</b><span class="kv-ellipsis kv-mono">HTTP ' + esc(p.http) + '<i class="kv-sep">·</i>' + esc(p.detail) + '</span></div>' +
+          '</div>' +
+          '<div class="acc-actions plat-card-actions">' +
+            '<button class="btn btn-primary btn-sm" type="button" data-act="add-plat" data-plat="' + esc(p.key) + '">添加该平台账号</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-act="open-login-plat" data-plat="' + esc(p.key) + '">网页登录</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+  function isToday(tsSec) {
+    if (!tsSec) return false;
+    const d = new Date(tsSec * 1000), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function fmtHM(tsSec) {
+    if (!tsSec) return '';
+    const d = new Date(tsSec * 1000);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function fmtFull(tsSec) {
+    if (!tsSec) return '';
+    const d = new Date(tsSec * 1000);
+    return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + fmtHM(tsSec);
+  }
+  function fmtNum(v) {
+    if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
+    const n = Math.round(Number(v) * 100) / 100;
+    return n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+  function nowAt(h, m) {
+    const d = new Date();
+    d.setHours(h, m || 0, 0, 0);
+    return Math.floor(d.getTime() / 1000);
+  }
+  function yesterdayAt(h, m) {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    d.setHours(h, m || 0, 0, 0);
+    return Math.floor(d.getTime() / 1000);
+  }
+
+  /* ================= 模拟数据（message 文案严格取自各平台适配器源码原格式） ================= */
+  function makeScenarios() {
+    return {
+      daily: [
+        {
+          id: 'wb1', platform: 'workbuddy', name: '哥哥的主力WB', variant: 'cn', enabled: true,
+          cred_summary: 'codebuddy.cn · UID 123456',
+          last_status: 'already', last_time: nowAt(9, 12), last_points: 100, last_balance: 12480,
+          last_message: '今日已签到 · 连续 12 天 · 今日 100 积分', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(8, 50), probe_message: '凭据有效（今日已签 · 连续 12 天） · 可用积分 12480',
+          _sim: { streak: 12, earned: 100, claimable: null, balTime: nowAt(9, 12), balSource: 'signin' },
+        },
+        {
+          id: 'db1', platform: 'doubao', name: '豆包主号', enabled: true,
+          cred_summary: 'Cookie 2481 字符 · 含 sessionid',
+          last_status: 'already', last_time: nowAt(9, 15), last_points: 0, last_balance: 8650,
+          last_message: '今日已签到（已连续 5 天，今天领 100 额度）', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 10), probe_message: '凭据有效 · 今日已签到 · 已连续 5 天，今日额度 100 · 剩余额度 8650',
+          _sim: { streak: 5, earned: 100, claimable: null, balTime: nowAt(9, 15), balSource: 'signin' },
+        },
+        {
+          id: 'db2', platform: 'doubao', name: '豆包二号', enabled: true,
+          cred_summary: 'Cookie 2512 字符 · 含 sessionid',
+          last_status: 'success', last_time: nowAt(10, 2), last_points: 100, last_balance: 8800,
+          last_message: '签到成功（已连续 6 天，今天领 100 额度）', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(10, 2), probe_message: '凭据有效 · 今日已签到 · 剩余额度 8800',
+          _sim: { streak: 6, earned: 100, claimable: null, balTime: nowAt(10, 2), balSource: 'signin' },
+        },
+        {
+          id: 'qo1', platform: 'qoder', name: 'Qoder 工作号', enabled: true,
+          cred_summary: 'dt-****-abcd',
+          last_status: 'success', last_time: nowAt(9, 20), last_points: 50, last_balance: 320,
+          last_message: '已领取 +50 Credits · 每日 10:00（UTC+8）刷新', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 52), probe_message: '凭据有效 · 今日已领取 50 Credits · 当前 320 Credits',
+          _sim: { streak: null, earned: 50, claimable: null, balTime: nowAt(9, 20), balSource: 'signin' },
+        },
+        {
+          id: 'mm1', platform: 'minimax', name: 'MiniMax 日常号', enabled: true,
+          cred_summary: 'userId 88****21',
+          last_status: 'already', last_time: nowAt(9, 30), last_points: 0, last_balance: 2150,
+          last_message: '今日已签到（第 8 天，30 分） · 连签 5 天 · 当前剩余 2150 积分', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 51), probe_message: '凭据有效 · 今日已签到 · 当前剩余 2150 积分',
+          _sim: { streak: 5, earned: 30, claimable: null, balTime: nowAt(9, 30), balSource: 'signin' },
+        },
+        {
+          id: 'zp1', platform: 'zhipu', name: '智谱清言', enabled: true,
+          cred_summary: 'Cookie 1820 字符',
+          last_status: 'already', last_time: nowAt(9, 5), last_points: 0, last_balance: 560,
+          last_message: '今日已签到 · 当前 560 积分', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 49), probe_message: '凭据有效 · 今日已签到 · 当前积分 560',
+          _sim: { streak: null, earned: null, claimable: null, balTime: nowAt(9, 5), balSource: 'signin' },
+        },
+        {
+          id: 'wb_new', platform: 'workbuddy', name: 'WorkBuddy 备用号', variant: 'cn', enabled: true,
+          cred_summary: '尚未获取 Token 摘要',
+          last_status: '', last_time: 0, last_points: 0, last_balance: null,
+          last_message: '', auth_failed: false, probe_time: 0, _sim: { streak: null, earned: null, claimable: null, balTime: 0 },
+        },
+        {
+          id: 'rc_fail', platform: 'raccoon', name: '小浣熊办公号', enabled: false,
+          cred_summary: 'raccoon_token 已过期',
+          last_status: 'fail', last_time: nowAt(10, 11), last_points: 0, last_balance: 340,
+          last_message: '登录态失效或当前为游客态，请重新登录正式账号后再试', auth_failed: true,
+          probe_status: 'fail', probe_time: nowAt(10, 12), probe_message: '凭据已失效，请重新登录',
+          _sim: { streak: null, earned: null, claimable: null, balTime: yesterdayAt(18, 30), balSource: 'stale' },
+        },
+      ],
+      must: [],
+      probe_only: [
+        {
+          id: 'p_wb1', platform: 'workbuddy', name: 'WB（体检：今日已签）', variant: 'cn', enabled: true,
+          cred_summary: 'codebuddy.cn · UID 123456',
+          last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 25), probe_message: '凭据有效（今日已签 · 连续 12 天） · 可用积分 12480',
+          _sim: { streak: 12, earned: 100, claimable: null, balTime: nowAt(9, 25), balSource: 'probe' },
+        },
+        {
+          id: 'p_wb2', platform: 'workbuddy', name: 'WB（体检：今日未签）', variant: 'cn', enabled: true,
+          cred_summary: 'codebuddy.cn · UID 654321',
+          last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+          probe_status: 'success', probe_time: nowAt(9, 26), probe_message: '凭据有效（今日未签 · 连续 4 天） · 可用积分 8300',
+          _sim: { streak: 4, earned: null, claimable: 100, balTime: nowAt(9, 26), balSource: 'probe' },
+        },
+        {
+          id: 'p_db1', platform: 'doubao', name: '豆包（体检：今日已签）', enabled: true,
+          cred_summary: 'Cookie 2481 字符 · 含 sessionid',
+          last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+          probe_status: 'already', probe_time: nowAt(9, 27), probe_message: '凭据有效 · 今日已签到 · 已连续 5 天，今日额度 100 · 剩余额度 8650',
+          _sim: { streak: 5, earned: 100, claimable: null, balTime: nowAt(9, 27), balSource: 'probe' },
+        },
+        {
+          id: 'p_db2', platform: 'doubao', name: '豆包（体检：今日待签到）', enabled: true,
+          cred_summary: 'Cookie 2490 字符 · 含 sessionid',
+          last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+          probe_status: 'success', probe_time: nowAt(9, 28), probe_message: '凭据有效 · 今日待签到 · 已连续 3 天，今日额度 120 · 剩余额度 7600',
+          _sim: { streak: 3, earned: null, claimable: 120, balTime: nowAt(9, 28), balSource: 'probe' },
+        },
+      ],
+      extreme: [
+        {
+          id: 'ex1', platform: 'workbuddy', name: 'WorkBuddy 企业级超长命名测试账号 01 号（国内主用）', variant: 'cn', enabled: true,
+          cred_summary: 'codebuddy.cn · UID 123456789012',
+          last_status: 'success', last_time: nowAt(11, 5), last_points: 12800, last_balance: 1284650.75,
+          last_message: '签到成功 · +12800 积分 · 连续 1288 天 · 当前积分 1284650.75', auth_failed: false,
+          probe_status: 'success', probe_time: nowAt(11, 4), probe_message: '凭据有效（今日未签 · 连续 1288 天） · 可用积分 1284650.75',
+          _sim: { streak: 1288, earned: 12800, claimable: null, balTime: nowAt(11, 5), balSource: 'signin' },
+        },
+        {
+          id: 'ex2', platform: 'doubao', name: '豆包小号-test-2026-超长后缀名字备注版', enabled: true,
+          cred_summary: 'Cookie 2481 字符 · 含 sessionid',
+          last_status: 'success', last_time: nowAt(11, 6), last_points: 9999, last_balance: 999999,
+          last_message: '签到成功（已连续 365 天，今天领 9999 额度）', auth_failed: false, probe_time: 0,
+          _sim: { streak: 365, earned: 9999, claimable: null, balTime: nowAt(11, 6), balSource: 'signin' },
+        },
+        {
+          id: 'ex3', platform: 'trae', name: 'Trae 网络异常测试号', enabled: true,
+          cred_summary: 'X-Cloudide-Session',
+          last_status: 'fail', last_time: nowAt(11, 8), last_points: 0, last_balance: null,
+          last_message: '签到异常：网络请求超时（Errno 110 Connection timed out）且自动重试 3 次均失败，请检查代理设置或稍后重试',
+          auth_failed: false, probe_time: 0, _sim: { streak: null, earned: null, claimable: null, balTime: 0 },
+        },
+        {
+          id: 'ex4', platform: 'loomy', name: 'Loomy 小数与零测试', enabled: true,
+          cred_summary: 'auth-session.json',
+          last_status: 'success', last_time: yesterdayAt(20, 15), last_points: 20, last_balance: 12480.5,
+          last_message: '凭据有效（余额验证通过） · 当前积分 12480.5', auth_failed: false,
+          probe_status: 'success', probe_time: nowAt(8, 15), probe_message: '凭据有效 · 当前积分 12480.5',
+          _sim: { streak: null, earned: null, claimable: null, balTime: yesterdayAt(20, 15), balSource: 'signin' },
+        },
+      ],
+    };
+  }
+  function buildScenarios() {
+    const s = makeScenarios();
+    // WorkBuddy 与豆包 6 种典型状态
+    const t = nowAt(9, 0);
+    const wbBase = [
+      { ...s.daily[0], id: 'm_wb1', name: 'WB · 今日已签（后端已回 today_credit）' },
+      {
+        id: 'm_wb2', platform: 'workbuddy', name: 'WB · 刚签到成功', variant: 'cn', enabled: true,
+        cred_summary: 'codebuddy.cn · UID 111',
+        last_status: 'success', last_time: nowAt(10, 1), last_points: 100, last_balance: 12680,
+        last_message: '签到成功 · +100 积分 · 连续 13 天 · 当前积分 12680', auth_failed: false, probe_time: 0,
+        _sim: { streak: 13, earned: 100, claimable: null, balTime: nowAt(10, 1), balSource: 'signin' },
+      },
+      {
+        id: 'm_wb3', platform: 'workbuddy', name: 'WB · 体检发现未签（连签4天）', variant: 'cn', enabled: true,
+        cred_summary: 'codebuddy.cn · UID 222',
+        last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+        probe_status: 'success', probe_time: nowAt(9, 40), probe_message: '凭据有效（今日未签 · 连续 4 天） · 可用积分 8300',
+        _sim: { streak: 4, earned: null, claimable: 100, balTime: nowAt(9, 40), balSource: 'probe' },
+      },
+      { ...s.daily[1], id: 'm_db1', name: '豆包 · 今日已签（领100额度）' },
+      { ...s.daily[2], id: 'm_db2', name: '豆包 · 刚签到成功' },
+      {
+        id: 'm_db3', platform: 'doubao', name: '豆包 · 今日待签到（可领120）', enabled: true,
+        cred_summary: 'Cookie 2490 字符 · 含 sessionid',
+        last_status: '', last_time: 0, last_points: 0, last_balance: null, last_message: '', auth_failed: false,
+        probe_status: 'success', probe_time: nowAt(9, 35), probe_message: '凭据有效 · 今日待签到 · 已连续 3 天，今日额度 120 · 剩余额度 7600',
+        _sim: { streak: 3, earned: null, claimable: 120, balTime: nowAt(9, 35), balSource: 'probe' },
+      },
+    ];
+    s.must = wbBase;
+    return s;
+  }
+  const SCENARIOS = buildScenarios();
+
+  /* ================= Demo 全局状态 ================= */
+  const DEFAULT_OPT = {
+    scenario: 'daily',
+    mode: 'pure',
+    includeAlready: true,
+    pureProbe: true,
+    claimHint: true,
+    balLabel: 'auto',
+    customBal: '',
+    ptsLabel: 'fixed',
+    streakLabel: '连续天数',
+    unitSmart: true,
+    showUnit: false,
+    numSize: 1.2,
+    iconMode: 'svg',
+    tone: 'mixed',
+    metricsPos: 'top',
+    emptyMode: 'dash',
+    timePos: 'foot',
+    showSub: false,
+    showSource: false,
+    msgMode: 'slim',
+    dedupMsg: true,
+    dedupProbe: true,
+    cardMin: 336,
+    gridCols: 0,
+    filter: 'all',
+  };
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  const CARD_LAYOUTS = ['A', 'C', 'D', 'E'];
+  const savedLayout = lsGet('sh_official_layout');
+  const savedTheme = lsGet('sh_official_theme');
+  const S = {
+    view: 'official',
+    scheme: CARD_LAYOUTS.includes(savedLayout) ? savedLayout : 'A',
+    theme: savedTheme === 'light' ? 'light' : 'dark',
+    opt: { ...DEFAULT_OPT },
+    note: '',
+    officialChip: 'all',
+  };
+  let _officialCache = null;
+
+  /* ================= 指标数据计算（纯前端解析 vs 后端结构化字段对比） ================= */
+  const STREAK_RE = /(?:已连续|连续|连签)\s*(\d+)\s*天/;
+  const BAL_RE = /(?:当前剩余|剩余额度|可用积分|当前积分|当前)\s*([0-9][0-9,]*(?:\.\d+)?)\s*(?:积分|额度)?/;
+
+  function numFromStr(s) {
+    if (!s) return null;
+    const n = Number(String(s).replace(/,/g, ''));
+    return isNaN(n) ? null : n;
+  }
+
+  function parseStreakText(txt) {
+    if (!txt) return null;
+    const m = String(txt).match(STREAK_RE);
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function parseBalText(txt) {
+    if (!txt) return null;
+    const m = String(txt).match(BAL_RE);
+    return m ? numFromStr(m[1]) : null;
+  }
+
+  // 解析「今日已领」数值（仅在确认已签/已领语境下取值，绝不把待领当已领）
+  function parseEarnedFromSigninMsg(a) {
+    const msg = a.last_message || '';
+    if (!msg || (a.last_status !== 'success' && a.last_status !== 'already')) return null;
+    let m = msg.match(/今天领\s*(\d+(?:\.\d+)?)\s*额度/);
+    if (m) return numFromStr(m[1]);
+    m = msg.match(/今日\s*(\d+(?:\.\d+)?)\s*积分/);
+    if (m) return numFromStr(m[1]);
+    m = msg.match(/今日已签到（第\s*\d+\s*天，(\d+(?:\.\d+)?)\s*分）/);
+    if (m) return numFromStr(m[1]);
+    if (a.last_status === 'success') {
+      m = msg.match(/\+(\d+(?:\.\d+)?)\s*(?:积分|分|Credits)/);
+      if (m) return numFromStr(m[1]);
+    }
+    if (a.last_points && Number(a.last_points) > 0) return Number(a.last_points);
+    return null;
+  }
+
+  // 解析「今日体检」消息：返回 {earned, claimable, streak, bal}
+  function parseProbeMsg(pf, msg, pStatus) {
+    if (!msg) return { earned: null, claimable: null, streak: null, bal: null };
+    const out = { earned: null, claimable: null, streak: parseStreakText(msg), bal: parseBalText(msg) };
+    const checkedToday = (pStatus === 'already') || /今日已签到|今日已签（|（[^）]*今日已签/.test(msg);
+    const uncheckedToday = !checkedToday && /今日待签到|今日未签|今日有签到入口/.test(msg);
+
+    let m = msg.match(/今日额度\s*(\d+(?:\.\d+)?)/);
+    if (m) {
+      if (checkedToday) out.earned = numFromStr(m[1]);
+      else if (uncheckedToday) out.claimable = numFromStr(m[1]);
+    }
+    m = msg.match(/今日已签（(\d+(?:\.\d+)?)\s*分）/); // MiniMax probe
+    if (m && checkedToday) out.earned = numFromStr(m[1]);
+    if (pf === 'workbuddy' && uncheckedToday) out.claimable = -1; // -1 表示有可领入口但不知道金额
+    if (pf === 'doubao' && /今日有签到入口/.test(msg)) out.claimable = -1;
+    return out;
+  }
+
+  function computeMetrics(a) {
+    const o = S.opt;
+    const backend = o.mode === 'backend';
+    const res = {
+      bal: null, balSrc: '', balTime: 0, balStale: false,
+      pts: null, ptsEarned: false, ptsClaimable: null, ptsSrc: '',
+      streak: null, streakSrc: '', streakTime: 0,
+    };
+
+    // ---- 1. 余额 ----
+    const signinBal = (a.last_balance !== null && a.last_balance !== undefined && a.last_balance !== '') ? Number(a.last_balance) : null;
+    const lastSigninFail = a.last_status === 'fail';
+    if (signinBal !== null) {
+      res.bal = signinBal;
+      res.balSrc = '签';
+      res.balTime = a.last_time || 0;
+      res.balStale = lastSigninFail || !isToday(a.last_time);
+    }
+    // 体检余额：纯前端从 probe_message 解析（受开关控制）；后端模式下后端已回写为最新余额
+    if (a.probe_time && isToday(a.probe_time)) {
+      if (backend) {
+        const sim = a._sim || {};
+        if (sim.balSource === 'probe' || (res.bal === null && sim.balTime)) {
+          // 后端小配合：只要体检拿到有效余额且比上次签到新，就回写到 last_balance
+          const bt = sim.balTime || a.probe_time;
+          if (res.bal === null || bt >= (res.balTime || 0) || lastSigninFail) {
+            const pb = (sim.balSource === 'probe' && sim._bal !== undefined) ? sim._bal : parseBalText(a.probe_message);
+            const useB = pb !== null ? pb : signinBal;
+            if (useB !== null && useB !== undefined) {
+              res.bal = useB;
+              res.balSrc = '检';
+              res.balTime = a.probe_time;
+              res.balStale = false;
+            }
+          } else if (signinBal === null && sim.balSource === 'probe') {
+            const pb = parseBalText(a.probe_message);
+            if (pb !== null) { res.bal = pb; res.balSrc = '检'; res.balTime = a.probe_time; res.balStale = false; }
+          }
+        }
+      } else if (o.pureProbe) {
+        const pb = parseBalText(a.probe_message);
+        // 纯前端：仅当卡片原本没有余额，或体检时间比上次签到更新且上次不是刚成功领完（刚签到成功以签到为准）时采用
+        const fresherProbe = pb !== null && (res.bal === null || (a.probe_time > (a.last_time || 0) && a.last_status !== 'success'));
+        if (fresherProbe) {
+          res.bal = pb;
+          res.balSrc = '检';
+          res.balTime = a.probe_time;
+          res.balStale = false;
+        }
+      }
+    }
+
+    // ---- 2. 连续天数 ----
+    if (backend) {
+      const sim = a._sim || {};
+      if (sim.streak !== null && sim.streak !== undefined) {
+        const stTime = (sim.balSource === 'probe' || (!a.last_time || a.probe_time > a.last_time)) && a.probe_time ? a.probe_time : (a.last_time || a.probe_time || 0);
+        res.streak = sim.streak;
+        res.streakTime = stTime;
+        res.streakSrc = (a.probe_time && stTime === a.probe_time && (!a.last_time || a.probe_time > a.last_time)) ? '检' : '签';
+      }
+    } else {
+      // 纯前端：取最近一条包含连签文字的记录（今日体检文本优先于较早的签到文本）
+      let bestTime = -1;
+      if (a.last_time && isToday(a.last_time)) {
+        const s1 = parseStreakText(a.last_message);
+        if (s1 !== null) { res.streak = s1; bestTime = a.last_time; res.streakSrc = '签'; res.streakTime = a.last_time; }
+      }
+      if (o.pureProbe && a.probe_time && isToday(a.probe_time)) {
+        const s2 = parseStreakText(a.probe_message);
+        if (s2 !== null && a.probe_time >= bestTime) {
+          res.streak = s2; res.streakSrc = '检'; res.streakTime = a.probe_time;
+        }
+      }
+      // 若今天都没有连签记录，但昨天签到有连签，仍展示并标注历史（streakTime 非今日，子注提示）
+      if (res.streak === null && a.last_time && !isToday(a.last_time)) {
+        const sOld = parseStreakText(a.last_message);
+        if (sOld !== null) { res.streak = sOld; res.streakSrc = '签'; res.streakTime = a.last_time; }
+      }
+    }
+
+    // ---- 3. 今日积分 / 今日已领 ----
+    let earned = null, claimable = null, ptsSrc = '签';
+    if (backend) {
+      const sim = a._sim || {};
+      const signinEarnedToday = (a.last_time && isToday(a.last_time) && (a.last_status === 'success' || a.last_status === 'already') && sim.earned !== null && sim.earned !== undefined) ? sim.earned : null;
+      const probeEarnedToday = (a.probe_time && isToday(a.probe_time) && sim.balSource === 'probe' && sim.earned !== null && sim.earned !== undefined) ? sim.earned : null;
+      const probeClaimToday = (a.probe_time && isToday(a.probe_time) && sim.balSource === 'probe' && sim.claimable !== null && sim.claimable !== undefined) ? sim.claimable : null;
+
+      earned = signinEarnedToday;
+      if (earned === null && probeEarnedToday !== null) { earned = probeEarnedToday; ptsSrc = '检'; }
+      else if (earned !== null && probeEarnedToday !== null && a.probe_time > a.last_time) { earned = probeEarnedToday; ptsSrc = '检'; }
+      if (earned === null && probeClaimToday !== null) { claimable = probeClaimToday; ptsSrc = '检'; }
+      else if (earned === null && probeClaimToday === -1) { claimable = -1; ptsSrc = '检'; }
+      // 体检在今天发现「今日未签」且刚签到状态未知时，保留签到已领优先
+      if (earned !== null && !o.includeAlready && a.last_status === 'already' && ptsSrc === '签') { earned = null; }
+    } else {
+      if (a.last_time && isToday(a.last_time) && (a.last_status === 'success' || (o.includeAlready && a.last_status === 'already'))) {
+        if (a.last_status === 'success' && Number(a.last_points) > 0) earned = Number(a.last_points);
+        else earned = parseEarnedFromSigninMsg(a);
+      }
+      if (earned === null && o.pureProbe && a.probe_time && isToday(a.probe_time)) {
+        const pr = parseProbeMsg(a.platform, a.probe_message, a.probe_status);
+        if (pr.earned !== null) { earned = pr.earned; ptsSrc = '检'; }
+        else if (pr.claimable !== null && pr.claimable !== undefined) { claimable = pr.claimable; ptsSrc = '检'; }
+      }
+    }
+
+    if (!o.includeAlready) {
+      // 关闭「已签也显示」时：只有「今天签到成功（success）」才显示今日积分，其余来源（已签/体检）均不显示
+      earned = (a.last_status === 'success' && isToday(a.last_time) && Number(a.last_points) > 0) ? Number(a.last_points) : null;
+      if (earned !== null) ptsSrc = '签';
+    }
+    res.pts = earned;
+    res.ptsEarned = earned !== null;
+    res.ptsClaimable = (earned === null) ? claimable : null;
+    res.ptsSrc = ptsSrc;
+    return res;
+  }
+
+  /* ================= 文案精简（去除与指标格重复的数值） ================= */
+  function cleanInnerList(inner, m, a) {
+    const parts = inner.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+    const keep = parts.filter(p => {
+      if (m.streak !== null && S.opt.dedupMsg && STREAK_RE.test(p)) return false;
+      if (m.bal !== null && S.opt.dedupMsg && /^(?:剩余额度|当前剩余|可用积分|当前积分|当前)\s*[\d.,]+/.test(p)) return false;
+      if ((m.ptsEarned || m.ptsClaimable !== null) && S.opt.dedupMsg && /^今日额度\s*[\d.]+$/.test(p)) return false;
+      if (m.ptsEarned && S.opt.dedupMsg && /^今天领\s*[\d.]+\s*额度$/.test(p)) return false;
+      return true;
+    });
+    return keep.join('，');
+  }
+
+  function cleanMsgText(raw, m) {
+    if (!raw) return '';
+    if (!S.opt.dedupMsg) return raw;
+    let text = String(raw);
+    // 先清理中文括号内的逗号项
+    text = text.replace(/（([^（）]+)）/g, function (_, inner) {
+      // 像「第 8 天，30 分」这种 MiniMax 已签详情，若今日积分已展示则只保留说明含义的词
+      let c = cleanInnerList(inner, m, null);
+      if (m.ptsEarned && S.opt.dedupMsg) {
+        c = c.replace(/第\s*\d+\s*天，\s*[\d.]+\s*分/g, '').replace(/^[，,]+|[，,]+$/g, '').trim();
+      }
+      return c ? '（' + c + '）' : '';
+    });
+    // 再按「 · 」拆段清理
+    const segs = text.split(/\s*·\s*/).map(s => s.trim()).filter(Boolean);
+    const kept = segs.filter(seg => {
+      if (m.streak !== null && STREAK_RE.test(seg) && seg.replace(STREAK_RE, '').trim() === '') return false;
+      if (m.bal !== null && /^(?:当前积分|可用积分|当前剩余|剩余额度|当前)\s*[\d.,]+\s*(?:积分|额度)?$/.test(seg)) return false;
+      if (m.ptsEarned && /^(?:\+\d+(?:\.\d+)?|今日\s*\d+(?:\.\d+)?|已领取\s*\+\d+(?:\.\d+)?)\s*(?:积分|分|Credits)$/.test(seg)) return false;
+      return true;
+    });
+    let joined = kept.join(' · ');
+    joined = joined.replace(/今日已签到（今天领\s*\d+\s*额度）/g, function () { return '今日已签到'; });
+    return joined.trim();
+  }
+
+  function labelForBal(a) {
+    const o = S.opt;
+    if (o.balLabel === 'custom' && o.customBal.trim()) return o.customBal.trim();
+    if (o.balLabel === 'bal') return '余额';
+    if (o.balLabel === 'points') return '积分余额';
+    if (o.balLabel === 'mix') return '余额/额度';
+    if (o.unitSmart) {
+      if (a.platform === 'doubao') return '剩余额度';
+      if (a.platform === 'qoder') return 'Credits';
+    }
+    return '积分余额';
+  }
+  function unitForBal(a) {
+    if (!S.opt.unitSmart) return '积分';
+    if (a.platform === 'doubao') return '额度';
+    if (a.platform === 'qoder') return 'Credits';
+    return '积分';
+  }
+  function labelForPts(m) {
+    const t = S.opt.ptsLabel;
+    if (t === 'claim') return '今日已领';
+    if (t === 'income') return '今日收益';
+    if (t === 'auto') return m.ptsEarned ? '今日已领' : '今日积分';
+    if (S.opt.unitSmart) return '今日积分'; // 默认固定「今日积分」，卡片统一感最强
+    return '今日积分';
+  }
+  function unitForPts(a) {
+    if (!S.opt.unitSmart) return '积分';
+    if (a.platform === 'doubao') return '额度';
+    if (a.platform === 'qoder') return 'Credits';
+    return '积分';
+  }
+
+  /* ================= 原版卡片（严格照搬 app.js 221–277 行逻辑） ================= */
+  function renderOrigCard(a) {
+    const pi = platInfo(a.platform);
+    let stCls = 'idle', stText = '尚未签到';
+    if (isToday(a.last_time) && a.last_status) {
+      stCls = a.last_status;
+      stText = STATUS_LABEL[a.last_status] || a.last_status;
+    }
+    const enabled = a.enabled !== false;
+    const hasLast = !!a.last_time;
+    const metrics = [];
+    if (a.last_balance !== null && a.last_balance !== undefined && a.last_balance !== '') {
+      metrics.push('<span class="metric">余额/额度：<strong>' + esc(a.last_balance) + '</strong></span>');
+    }
+    if (a.last_points && isToday(a.last_time) && a.last_status === 'success') {
+      metrics.push('<span class="metric" style="color:var(--success)">今日积分：+' + esc(a.last_points) + '</span>');
+    }
+    if (hasLast) {
+      metrics.push('<span class="metric muted small" style="color:var(--muted);font-size:0.78rem">上次：' + (isToday(a.last_time) ? fmtHM(a.last_time) : fmtFull(a.last_time)) + (a.last_status && !isToday(a.last_time) ? '（' + esc(STATUS_LABEL[a.last_status] || a.last_status) + '）' : '') + '</span>');
+    }
+    let probeLine = '';
+    if (a.probe_time) {
+      probeLine = '<div class="acc-foot-meta">最近体检：' + esc(STATUS_LABEL[a.probe_status] || '已检查') + ' · ' + esc(a.probe_message || '') + '（' + fmtHM(a.probe_time) + '）</div>';
+    }
+    const variantLabel = a.platform === 'workbuddy' ? (a.variant === 'ai' ? '国际版' : '国内版') : (a.platform === 'trae' ? (a.variant === 'global' ? '国际版' : '国内版') : '');
+
+    return '<div class="acc-card' + (enabled ? '' : ' disabled') + '" data-card="' + esc(a.id) + '">' +
+      '<div class="acc-top">' + demoPlatLogoHtml(a.platform, '', pi[2]) +
+        '<div class="acc-title">' + demoNameRowHtml(a) +
+        '<div class="acc-plat-sub">' + esc(pi[2]) + (variantLabel ? ' · ' + variantLabel : '') + (enabled ? '' : ' · 已停用') + '</div></div>' +
+        '<span class="status-pill ' + esc(stCls) + '">' + esc(stText) + '</span></div>' +
+      '<div class="acc-msg" title="' + esc(a.last_message || '') + '">' + esc(a.last_message || '尚未签到') + '</div>' +
+      (metrics.length ? '<div class="acc-metrics">' + metrics.join('') + '</div>' : '') +
+      probeLine +
+      '<div class="acc-foot-meta" title="脱敏摘要，完整凭据已加密">' + esc(a.cred_summary || '') + '</div>' +
+      actionsHtml(a.id, enabled) +
+    '</div>';
+  }
+
+  function actionsHtml(id, enabled) {
+    return '<div class="acc-actions">' +
+      '<button class="btn btn-primary btn-sm" data-demo-btn="签到">签到</button>' +
+      '<button class="btn btn-secondary btn-sm" data-demo-btn="体检">体检</button>' +
+      '<button class="btn btn-ghost btn-sm" data-demo-btn="编辑">编辑</button>' +
+      '<span class="spacer"></span>' +
+      '<label class="toggle-inline"><input type="checkbox" class="switch" ' + (enabled ? 'checked' : '') + ' data-demo-cb="1">启用</label>' +
+      '<button class="btn btn-danger-ghost btn-sm" data-demo-btn="删除">删除</button>' +
+    '</div>';
+  }
+
+  /* ================= 新方案公共片段 ================= */
+  function valueToneCls(kind, m, o) {
+    if (o.tone === 'allText') return kind === 'streak' || kind === 'pts' || kind === 'bal' ? '' : '';
+    if (kind === 'pts' && m.ptsEarned) return 'tone-pos';
+    if (kind === 'streak' && m.streak !== null) return 'tone-streak';
+    if (kind === 'bal') return 'tone-bal';
+    return '';
+  }
+
+  function balBlockData(a, m) {
+    const v = fmtNum(m.bal);
+    const isEmpty = v === null;
+    const lbl = labelForBal(a);
+    const unit = S.opt.showUnit ? unitForBal(a) : '';
+    let sub = '';
+    if (m.bal !== null && m.balStale) sub = '上次记录';
+    else if (m.balTime) sub = (m.balSrc === '检' ? '体检 ' : '签到 ') + fmtHM(m.balTime);
+    const src = (S.opt.showSource && m.balSrc) ? '<span class="shx-src">·' + m.balSrc + '</span>' : '';
+    return { kind: 'bal', val: v, isEmpty, lbl, unit, sub, src, rawTip: m.bal !== null ? ('原始字段 last_balance=' + m.bal) : '暂无已记录余额' };
+  }
+  function ptsBlockData(a, m) {
+    const v = m.pts !== null ? ('+' + fmtNum(m.pts)) : null;
+    const isEmpty = v === null;
+    const lbl = labelForPts(m);
+    const unit = (S.opt.showUnit && m.pts !== null) ? unitForPts(a) : '';
+    let sub = '';
+    if (m.ptsEarned) sub = '今日已到账';
+    else if (m.ptsClaimable !== null && m.ptsClaimable < 0) sub = '今日有入口可签';
+    else if (m.streak !== null || a.last_time) sub = (isToday(a.last_time) || (a.probe_time && isToday(a.probe_time))) ? '今日未领' : '非今日记录';
+    const src = (S.opt.showSource && (m.pts !== null || m.ptsClaimable !== null)) ? '<span class="shx-src">·' + m.ptsSrc + '</span>' : '';
+    const claimText = (!m.ptsEarned && m.ptsClaimable !== null && m.ptsClaimable > 0 && S.opt.claimHint)
+      ? ('可领 +' + fmtNum(m.ptsClaimable)) : '';
+    const tip = m.ptsEarned ? ('今日已获得 ' + m.pts + ' ' + unitForPts(a) + '（来源：' + (m.ptsSrc === '检' ? '体检' : '签到') + '）')
+      : (m.ptsClaimable !== null && m.ptsClaimable > 0 ? ('今日尚未领取；检测到今日可领 ' + m.ptsClaimable + ' ' + unitForPts(a)) : '今日暂无已获得的签到积分记录');
+    return { kind: 'pts', val: v, isEmpty, lbl, unit, sub, src, claimText, tip };
+  }
+  function streakBlockData(a, m) {
+    const v = m.streak !== null ? String(m.streak) : null;
+    const isEmpty = v === null;
+    const lbl = (S.opt.streakLabel || '连续天数').trim() || '连续天数';
+    const unit = (S.opt.showUnit && m.streak !== null) ? '天' : '';
+    let sub = '';
+    if (m.streak !== null && m.streakTime && !isToday(m.streakTime)) sub = '截至 ' + fmtFull(m.streakTime).slice(0, 5);
+    else if (m.streak !== null) sub = '连签进行中';
+    const src = (S.opt.showSource && m.streak !== null) ? '<span class="shx-src">·' + m.streakSrc + '</span>' : '';
+    const tip = m.streak !== null ? ('连续签到 ' + m.streak + ' 天（来自' + (m.streakSrc === '检' ? '体检记录' : '签到记录') + (m.streakTime ? ' ' + fmtFull(m.streakTime) : '') + '）') : (m.streak !== null ? '' : '该平台接口暂未提供连签天数，或今日尚无记录');
+    return { kind: 'streak', val: v, isEmpty, lbl, unit, sub, src, tip };
+  }
+
+  function subHtml(d, o) {
+    if (!o.showSub || !d.sub) return '';
+    return '<div class="shx-sub">' + esc(d.sub) + '</div>';
+  }
+  function claimHtml(d, o) {
+    if (!d.claimText) return '';
+    return '<div style="margin-top:0.12rem"><span class="shx-claim-pill">' + esc(d.claimText) + '</span></div>';
+  }
+  function lblInner(d, o) {
+    const srcTxt = d.src ? '（来源：' + (d.src.indexOf('检') >= 0 ? '体检' : '签到') + '）' : '';
+    return '<div class="shx-lbl" title="' + esc(d.lbl + srcTxt) + '">' + iconHtml(d.kind) + '<span class="shx-lbl-txt">' + esc(d.lbl) + '</span>' + d.src + '</div>';
+  }
+  function hiddenCls(d, o) {
+    return (d.isEmpty && o.emptyMode === 'hide') ? ' shx-empty-hide' : '';
+  }
+  function emptyStyle(d, o) {
+    if (!d.isEmpty) return '';
+    return o.emptyMode === 'dim' ? ' opacity:0.5;' : '';
+  }
+
+  function renderMetricsByScheme(scheme, a, m, o) {
+    const dBal = balBlockData(a, m), dPts = ptsBlockData(a, m), dSt = streakBlockData(a, m);
+    const all = [dBal, dPts, dSt];
+    const styleVar = ' style="--shx-num:' + o.numSize + 'rem"';
+
+    if (scheme === 'A') {
+      return '<div class="shx-grid-a"' + styleVar + '>' + all.map(d =>
+        '<div class="shx-cell-a' + hiddenCls(d, o) + '" title="' + esc(d.kind === 'bal' ? d.rawTip : d.tip) + '" style="min-width:0;' + emptyStyle(d, o) + '">' +
+          lblInner(d, o) +
+          '<div class="shx-val' + (d.isEmpty ? ' tone-mute' : ' ' + valueToneCls(d.kind, m, o)) + '"><span class="shx-num">' + esc(d.isEmpty ? '—' : d.val) + '</span>' +
+          ((!d.isEmpty && d.unit) ? '<span class="shx-unit">' + esc(d.unit) + '</span>' : '') + '</div>' +
+          subHtml(d, o) + claimHtml(d, o) +
+        '</div>'
+      ).join('') + '</div>';
+    }
+
+    if (scheme === 'B') {
+      const clsMap = { bal: 'pb-bal', pts: 'pb-pts', streak: 'pb-st' };
+      return '<div class="shx-pills-b"' + styleVar + '>' + all.map(d => {
+        if (d.isEmpty && o.emptyMode === 'hide') return '';
+        const txt = d.isEmpty ? '—' : (d.val);
+        return '<span class="shx-pill-b ' + clsMap[d.kind] + (d.isEmpty ? ' is-empty' : '') + '" title="' + esc(d.kind === 'bal' ? d.rawTip : d.tip) + '" style="' + emptyStyle(d, o) + '">' +
+          iconHtml(d.kind) + '<span class="pl">' + esc(d.lbl) + '</span><span class="pv' + (d.isEmpty ? ' tone-mute' : ' ' + valueToneCls(d.kind, m, o)) + '">' + esc(txt) + '</span>' +
+          ((!d.isEmpty && d.unit) ? '<span style="font-size:0.7rem;color:var(--muted)">' + esc(d.unit) + '</span>' : '') +
+          (d.claimText && !d.isEmpty ? '' : '') +
+        '</span>';
+      }).join('') + (function () {
+        // 胶囊模式下把「可领+X」也做成一个琥珀小胶囊，避免挤压数值胶囊
+        const cp = (dPts.claimText && !dPts.isEmpty) ? '<span class="shx-pill-b" style="background:var(--wait-soft);border-color:rgba(245,158,11,0.3)"><span class="shx-claim-pill">' + esc(dPts.claimText) + '</span></span>' : '';
+        return cp;
+      })() + '</div>';
+    }
+
+    if (scheme === 'C') {
+      const rowC = (d) => {
+        if (d.isEmpty && o.emptyMode === 'hide') return '';
+        return '<div class="shx-row-c" title="' + esc(d.tip) + '" style="' + emptyStyle(d, o) + '">' +
+          lblInner(d, o) +
+          '<span class="rv' + (d.isEmpty ? ' tone-mute' : ' ' + valueToneCls(d.kind, m, o)) + '"><span class="shx-num">' + esc(d.isEmpty ? '—' : d.val) + '</span>' +
+          ((!d.isEmpty && d.unit) ? '<span class="shx-unit">' + esc(d.unit) + '</span>' : '') + '</span>' +
+        '</div>';
+      };
+      const sideRows = (dPts.isEmpty && o.emptyMode === 'hide' ? '' : rowC(dPts)) + (dSt.isEmpty && o.emptyMode === 'hide' ? '' : rowC(dSt));
+      const heroSub = o.showSub && dBal.sub ? '<div class="shx-sub">' + esc(dBal.sub) + '</div>' : '';
+      return '<div class="shx-split-c"' + styleVar + '>' +
+        '<div class="shx-hero-c" title="' + esc(dBal.rawTip) + '" style="' + (o.emptyMode === 'hide' && dBal.isEmpty ? 'display:none' : '') + '">' +
+          lblInner(dBal, o) +
+          '<div class="shx-val' + (dBal.isEmpty ? ' tone-mute' : ' tone-bal') + '" style="' + emptyStyle(dBal, o) + '"><span class="shx-num">' + esc(dBal.isEmpty ? '—' : dBal.val) + '</span>' +
+            ((!dBal.isEmpty && dBal.unit) ? '<span class="shx-unit">' + esc(dBal.unit) + '</span>' : '') + '</div>' +
+          heroSub +
+        '</div>' +
+        '<div class="shx-side-c">' + (sideRows || '<div class="shx-sub">暂无指标</div>') +
+          (o.claimHint && dPts.claimText ? '<div><span class="shx-claim-pill">' + esc(dPts.claimText) + '</span></div>' : '') +
+        '</div>' +
+      '</div>';
+    }
+
+    if (scheme === 'D') {
+      return '<div class="shx-div-d"' + styleVar + '>' + all.map(d => {
+        if (d.isEmpty && o.emptyMode === 'hide') return '';
+        return '<div class="shx-col-d" title="' + esc(d.kind === 'bal' ? d.rawTip : d.tip) + '" style="' + emptyStyle(d, o) + '">' +
+          lblInner(d, o) +
+          '<div class="shx-val' + (d.isEmpty ? ' tone-mute' : ' ' + valueToneCls(d.kind, m, o)) + '"><span class="shx-num">' + esc(d.isEmpty ? '—' : d.val) + '</span>' +
+          ((!d.isEmpty && d.unit) ? '<span class="shx-unit">' + esc(d.unit) + '</span>' : '') + '</div>' +
+          subHtml(d, o) + claimHtml(d, o) +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    // E 列表
+    const rowE = (d) => {
+      if (d.isEmpty && o.emptyMode === 'hide') return '';
+      return '<div class="shx-item-e" title="' + esc(d.kind === 'bal' ? d.rawTip : d.tip) + '" style="' + emptyStyle(d, o) + '">' +
+        lblInner(d, o) +
+        '<span class="ev' + (d.isEmpty ? ' tone-mute' : ' ' + valueToneCls(d.kind, m, o)) + '">' +
+          '<span class="shx-num">' + esc(d.isEmpty ? '—' : d.val) + '</span>' +
+          ((!d.isEmpty && d.unit) ? '<span class="shx-unit">' + esc(d.unit) + '</span>' : '') +
+          (d.claimText && d.isEmpty ? '<span class="shx-claim-pill" style="margin-left:0.3rem">' + esc(d.claimText) + '</span>' : '') +
+        '</span>' +
+      '</div>';
+    };
+    return '<div class="shx-list-e"' + styleVar + '>' + all.map(rowE).join('') + '</div>';
+  }
+
+  function renderNewCard(scheme, a) {
+    const o = S.opt;
+    const pi = platInfo(a.platform);
+    const m = computeMetrics(a);
+    let stCls = 'idle', stText = '尚未签到';
+    if (isToday(a.last_time) && a.last_status) {
+      stCls = a.last_status;
+      stText = STATUS_LABEL[a.last_status] || a.last_status;
+    }
+    const enabled = a.enabled !== false;
+    const variantLabel = a.platform === 'workbuddy' ? (a.variant === 'ai' ? '国际版' : '国内版') : (a.platform === 'trae' ? (a.variant === 'global' ? '国际版' : '国内版') : '');
+    const fullRaw = (a.last_message || '尚未签到') + (a.probe_message ? ('\n最近体检：' + a.probe_message) : '');
+
+    // 右上角区域（状态胶囊 + 可选时间小字）
+    let topRight = '<div class="shx-acc-top-right"><span class="status-pill ' + esc(stCls) + '" title="' + esc(fullRaw) + '">' + esc(stText) + '</span>';
+    if (o.timePos === 'sub' && a.last_time) {
+      topRight += '<span class="shx-top-time">上次 ' + (isToday(a.last_time) ? fmtHM(a.last_time) : fmtFull(a.last_time)) + '</span>';
+    }
+    topRight += '</div>';
+
+    // 消息区
+    let msgHtml = '';
+    if (o.msgMode === 'full') {
+      msgHtml = '<div class="acc-msg" title="' + esc(a.last_message || '') + '">' + esc(a.last_message || '尚未签到') + '</div>';
+    } else {
+      const cleaned = cleanMsgText(a.last_message || '', m);
+      const cleanedPlain = cleaned.replace(/（[^）]*）/g, '').trim(); const trivial = !cleanedPlain || /^(签到成功|今日已签到|今日已签|凭据有效|尚未签到)$/.test(cleanedPlain);
+      if (o.msgMode === 'slim') {
+        if (cleaned && !(trivial && (stText === '签到成功' || stText === '今日已签'))) {
+          const cls = stCls === 'fail' ? ' fail' : (stCls === 'wait' ? ' wait' : '');
+          msgHtml = '<div class="shx-msg-slim' + cls + '" title="完整原文：' + esc(fullRaw) + '"><span class="dot"></span><span>' + esc(cleaned) + '</span></div>';
+        }
+      } else if (o.msgMode === 'box') {
+        const showT = cleaned || '尚未签到';
+        msgHtml = '<div class="acc-msg shx-msg-box-2" title="' + esc(fullRaw) + '">' + esc(showT) + '</div>';
+      }
+    }
+
+    // 体检与底部行
+    const timeSuffix = (o.timePos === 'foot' && a.last_time)
+      ? ('<span style="white-space:nowrap">上次 ' + (isToday(a.last_time) ? fmtHM(a.last_time) : fmtFull(a.last_time)) + '</span>') : '';
+    let footRows = '';
+    if (a.probe_time) {
+      if (o.dedupProbe) {
+        const okProbe = a.probe_status !== 'fail';
+        footRows += '<div class="acc-foot-meta"><span class="shx-probe-chip ' + (okProbe ? 'ok' : 'bad') + '" title="完整体检原文：' + esc(a.probe_message || '') + '">体检：' + (okProbe ? '凭据正常' : '凭据异常') + ' · ' + fmtHM(a.probe_time) + '</span></div>';
+      } else {
+        footRows += '<div class="acc-foot-meta">最近体检：' + esc(STATUS_LABEL[a.probe_status] || '已检查') + ' · ' + esc(a.probe_message || '') + '（' + fmtHM(a.probe_time) + '）</div>';
+      }
+    }
+    footRows += '<div class="acc-foot-meta" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">' +
+      '<span style="overflow:hidden;text-overflow:ellipsis" title="' + esc(a.cred_summary || '') + '">' + esc(a.cred_summary || '') + '</span>' + timeSuffix + '</div>';
+
+    const metricsHtml = renderMetricsByScheme(scheme, a, m, o);
+    const metricsTimeLine = (o.timePos === 'metrics' && a.last_time)
+      ? '<div class="shx-top-time" style="margin-top:-0.2rem">上次记录 ' + (isToday(a.last_time) ? fmtHM(a.last_time) : fmtFull(a.last_time)) + '</div>' : '';
+
+    const partsTopFirst = o.metricsPos === 'top';
+    return '<div class="acc-card' + (enabled ? '' : ' disabled') + '" data-card="' + esc(a.id) + '">' +
+      '<div class="acc-top">' + demoPlatLogoHtml(a.platform, '', pi[2]) +
+        '<div class="acc-title">' + demoNameRowHtml(a) +
+        '<div class="acc-plat-sub">' + esc(pi[2]) + (variantLabel ? ' · ' + variantLabel : '') + (enabled ? '' : ' · 已停用') + '</div></div>' +
+        topRight + '</div>' +
+      (partsTopFirst ? (metricsHtml + metricsTimeLine + msgHtml) : (msgHtml + metricsHtml + metricsTimeLine)) +
+      footRows +
+      actionsHtml(a.id, enabled) +
+    '</div>';
+  }
+
+  function renderCard(scheme, a) {
+    return scheme === 'orig' ? renderOrigCard(a) : renderNewCard(scheme, a);
+  }
+
+  /* ================= 方案元信息 ================= */
+  const SCHEMES_META = [
+    { key: 'orig', name: '原版（当前 3.2.3-desktop.3 程序）', badge: '现状对照', desc: '当前线上排版：灰底长消息 + 一行行内文字。注意 WorkBuddy/豆包「今日已签」时今日积分消失、连签埋在句子里、同一个余额重复出现两三遍。' },
+    { key: 'A', name: '方案 A · 三格宫格指标卡', badge: '均衡首选推荐', desc: '三格等宽浅底小卡，上标签下大数字，一眼对齐、缺值用「—」占位不跳动，卡片高度稳定；适合信息密度与美观兼顾。' },
+    { key: 'B', name: '方案 B · 胶囊徽章条', badge: '最紧凑省高度', desc: '三枚彩色圆角小胶囊横排，占用高度最小（约一行半高），颜色语义直观；超长数字自动截断保护。' },
+    { key: 'C', name: '方案 C · 主副分层', badge: '突出账户余额', desc: '左侧放大突出「积分余额/剩余额度」主数字，右侧上下两行对齐「今日积分」「连续天数」，主次层级最强。' },
+    { key: 'D', name: '方案 D · 极简三栏分隔线', badge: '最克制商务感', desc: '不加内层底色盒子，避免「卡里套卡」厚重感，用竖向细分隔线分成三栏，类似 Notion/Linear 的干净仪表盘。' },
+    { key: 'E', name: '方案 E · 标签数值对齐列表', badge: '长标签最整齐', desc: '三行左标签右数值，虚线分隔。无论标签叫「积分余额」「剩余额度」多长都不会挤压换行，强迫症友好。' },
+  ];
+
+  function getFilteredAccounts() {
+    const list = SCENARIOS[S.opt.scenario] || [];
+    if (S.opt.filter === 'core') return list.filter(a => a.platform === 'workbuddy' || a.platform === 'doubao');
+    return list;
+  }
+
+  function gridStyle() {
+    const o = S.opt;
+    if (Number(o.gridCols) > 0) {
+      return 'grid-template-columns:repeat(' + Number(o.gridCols) + ', minmax(0, 1fr));';
+    }
+    return 'grid-template-columns:repeat(auto-fill, minmax(min(' + o.cardMin + 'px, 100%), 1fr));';
+  }
+
+  function renderStageFor(schemeKey, accs, theme, compactDesc) {
+    const cards = accs.map(a => renderCard(schemeKey, a)).join('');
+    return '<div class="preview-stage" data-theme="' + theme + '">' +
+      '<div class="stage-label"><span>' + (theme === 'dark' ? '🌙 深色主题' : '☀️ 浅色主题') + '</span><span>' + accs.length + ' 张卡片 · 悬停可看完整原文</span></div>' +
+      '<div class="cards-grid" style="' + gridStyle() + '">' + cards + '</div>' +
+    '</div>';
+  }
+
+  function renderByTheme(schemeKey, accs) {
+    if (S.theme === 'both') {
+      return '<div class="theme-pair">' + renderStageFor(schemeKey, accs, 'dark') + renderStageFor(schemeKey, accs, 'light') + '</div>';
+    }
+    return renderStageFor(schemeKey, accs, S.theme === 'light' ? 'light' : 'dark');
+  }
+
+  /* ================= 1:1 正式程序界面还原（对齐 index.html / app.js / styles.css） ================= */
+  /* ================= 卡片备注（Demo 同步正式 exe v3.2.4-agenthub.3：最多 20 个 Unicode 字符） ================= */
+  const DEMO_REMARK_MAX = 20;
+  const DEMO_REMARK_LS = 'sh_demo_remarks_v1';
+  let demoRemarkMap = {};
+  try { demoRemarkMap = JSON.parse(lsGet(DEMO_REMARK_LS) || '{}') || {}; } catch (e) { demoRemarkMap = {}; }
+  const demoObjById = {};
+  let demoRemarkEditId = null;
+
+  function demoRemarkLen(s) { return Array.from(String(s == null ? '' : s)).length; }
+  function demoNormRemark(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function demoRemarkOf(a) {
+    if (!a) return '';
+    if (Object.prototype.hasOwnProperty.call(demoRemarkMap, a.id)) return demoRemarkMap[a.id];
+    return a.remark || '';
+  }
+  function demoClampInput(el) {
+    if (!el) return;
+    const arr = Array.from(el.value || '');
+    if (arr.length > DEMO_REMARK_MAX) el.value = arr.slice(0, DEMO_REMARK_MAX).join('');
+  }
+  function demoUpdateCounter(inputEl, countEl) {
+    if (!countEl) return;
+    const n = demoRemarkLen(inputEl ? inputEl.value : '');
+    countEl.textContent = n + '/' + DEMO_REMARK_MAX;
+    countEl.classList.toggle('over', n > DEMO_REMARK_MAX);
+  }
+  function demoNameRowHtml(a) {
+    if (a && a.id) demoObjById[a.id] = a;
+    const r = String(demoRemarkOf(a) || '').trim();
+    const orig = (a && a.name) || '';
+    const disp = r || orig;
+    const tip = r ? ('备注：' + r + '\n默认名称：' + orig + '\n（双击名称或点右侧小铅笔修改备注）') : (orig + '\n（双击名称或点右侧小铅笔设置备注）');
+    return '<div class="acc-name-row"><span class="acc-name" title="' + esc(tip) + '">' + esc(disp) + '</span>' +
+      '<button type="button" class="remark-edit-btn" data-remark-edit="' + esc(a.id) + '" title="设置备注（也可双击名称修改）" aria-label="设置备注">' + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' + '</button></div>';
+  }
+  function positionDemoRemarkPopover() {
+    if (!demoRemarkEditId) return;
+    const pop = document.getElementById('demoRemarkPopover');
+    if (!pop || pop.classList.contains('hidden')) return;
+    const card = document.querySelector('.acc-card[data-card="' + String(demoRemarkEditId).replace(/"/g, '') + '"]');
+    const row = card ? card.querySelector('.acc-name-row') : null;
+    if (!row) { closeDemoRemarkPopover(); return; }
+    const r = row.getBoundingClientRect();
+    const pw = pop.offsetWidth || 336, ph = pop.offsetHeight || 210, margin = 8;
+    let left = Math.min(Math.max(margin, r.left), Math.max(margin, window.innerWidth - pw - margin));
+    let top = r.bottom + margin;
+    if (top + ph > window.innerHeight - margin) top = r.top - ph - margin;
+    top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - ph - margin));
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  function openDemoRemarkPopover(accId) {
+    const a = demoObjById[accId];
+    if (!a) return;
+    closeModal();
+    demoRemarkEditId = accId;
+    document.getElementById('demoRemarkPopoverOrig').textContent = a.name || '';
+    document.getElementById('demoRemarkPopoverInput').value = demoRemarkOf(a);
+    demoUpdateCounter(document.getElementById('demoRemarkPopoverInput'), document.getElementById('demoRemarkPopoverCount'));
+    document.getElementById('demoRemarkPopover').classList.remove('hidden');
+    positionDemoRemarkPopover();
+    const inp = document.getElementById('demoRemarkPopoverInput');
+    inp.focus(); try { inp.select(); } catch (e) {}
+  }
+  function closeDemoRemarkPopover() {
+    demoRemarkEditId = null;
+    const pop = document.getElementById('demoRemarkPopover');
+    if (pop) pop.classList.add('hidden');
+  }
+  function commitDemoRemark(id, raw) {
+    const clean = demoNormRemark(raw);
+    if (demoRemarkLen(clean) > DEMO_REMARK_MAX) {
+      toast('备注最长 20 个字符，请精简后再保存', 'error');
+      return false;
+    }
+    demoRemarkMap[id] = clean;
+    lsSet(DEMO_REMARK_LS, JSON.stringify(demoRemarkMap));
+    Object.keys(demoObjById).forEach(k => { if (k === id && demoObjById[k]) demoObjById[k].remark = clean; });
+    closeDemoRemarkPopover();
+    closeModal();
+    if (document.getElementById('accountsGrid')) renderOfficialGridOnly();
+    else renderMain();
+    toast(clean ? '备注已保存（已自动记忆）' : '已清空备注，恢复默认名称', 'success');
+    return true;
+  }
+  function saveDemoRemarkPopover() {
+    if (!demoRemarkEditId) return;
+    commitDemoRemark(demoRemarkEditId, document.getElementById('demoRemarkPopoverInput').value);
+  }
+  function openDemoRemarkModal(accId) {
+    const a = demoObjById[accId];
+    if (!a) return;
+    closeDemoRemarkPopover();
+    openModal('编辑账号 · ' + esc(demoRemarkOf(a) || a.name || ''),
+      '<div style="margin-bottom:0.55rem;font-weight:600;font-size:0.88rem">卡片备注名 <span class="muted small">（最多 20 字，留空恢复默认名称）</span></div>' +
+      '<div class="remark-input-wrap"><input type="text" class="input remark-pop-input" id="demoModalRemarkInput" maxlength="40" style="font-size:0.95rem" value="' + esc(demoRemarkOf(a)) + '" placeholder="例如：豆包大号（工作用）">' +
+      '<span class="remark-count" id="demoModalRemarkCount">0/20</span></div>' +
+      '<p class="remark-pop-tip">与卡片标题旁小铅笔 / 双击标题打开的是同一个备注字段；超长自动省略，悬停显示全文。</p>' +
+      '<p class="remark-pop-orig">默认名称：<span class="mono">' + esc(a.name || '') + '</span></p>' +
+      '<div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.8rem">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-close-demo-modal="1">取消</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-save-remark-id="' + esc(a.id) + '">保存</button>' +
+      '</div>');
+    demoUpdateCounter(document.getElementById('demoModalRemarkInput'), document.getElementById('demoModalRemarkCount'));
+    const mi = document.getElementById('demoModalRemarkInput');
+    if (mi) { mi.focus(); try { mi.select(); } catch (e) {} }
+  }
+
+  function getOfficialSourceAccounts() {
+    const key = S.opt.scenario;
+    if (!_officialCache || _officialCache.key !== key) {
+      _officialCache = { key, items: JSON.parse(JSON.stringify(SCENARIOS[key] || SCENARIOS.daily)) };
+    }
+    return _officialCache.items;
+  }
+
+  function formatUnifiedProbe(a) {
+    const fullTip = a.probe_time
+      ? ('最近体检完整原文：' + (a.probe_message || '（无详情）') + '\n体检时间：' + fmtFull(a.probe_time))
+      : '尚未执行过体检。点击卡片下方「体检」可查询凭据与余额（只读，不会签到领取）。';
+    if (!a.probe_time) {
+      return { dotCls: 'dot-none', stCls: 'st-none', text: '体检：尚未体检', tip: fullTip };
+    }
+    const msg = String(a.probe_message || '');
+    const t = fmtHM(a.probe_time);
+    if (a.probe_status === 'fail' || /失效|过期|重新登录|未登录/.test(msg)) {
+      return { dotCls: 'dot-bad', stCls: 'st-bad', text: '体检：凭据失效 · ' + t, tip: fullTip };
+    }
+    if (a.probe_status === 'wait' || /超时|网络|连接失败|异常/.test(msg)) {
+      return { dotCls: 'dot-warn', stCls: '', text: '体检：查询异常 · ' + t, tip: fullTip };
+    }
+    return { dotCls: 'dot-ok', stCls: '', text: '体检：凭据正常 · ' + t, tip: fullTip };
+  }
+
+  function renderOfficialActions(a, enabled) {
+    // 与正式 app.js 第 268–275 行 DOM 结构、类名、data-act 完全一致
+    return '<div class="acc-actions">' +
+      '<button class="btn btn-primary btn-sm" data-act="signin" data-id="' + esc(a.id) + '">签到</button>' +
+      '<button class="btn btn-secondary btn-sm" data-act="probe" data-id="' + esc(a.id) + '">体检</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + esc(a.id) + '">编辑</button>' +
+      '<span class="spacer"></span>' +
+      '<label class="toggle-inline" title="一键签到时是否包含此账号"><input type="checkbox" class="switch enable-cb" data-id="' + esc(a.id) + '" ' + (enabled ? 'checked' : '') + '>启用</label>' +
+      '<button class="btn btn-danger-ghost btn-sm" data-act="delete" data-id="' + esc(a.id) + '">删除</button>' +
+    '</div>';
+  }
+
+  function renderOfficialCard(a, scheme) {
+    const o = S.opt;
+    const pi = platInfo(a.platform);
+    const m = computeMetrics(a);
+    let stCls = 'idle', stText = '尚未签到';
+    if (isToday(a.last_time) && a.last_status) {
+      stCls = a.last_status;
+      stText = STATUS_LABEL[a.last_status] || a.last_status;
+    }
+    const enabled = a.enabled !== false;
+    const variantLabel = a.platform === 'workbuddy' ? (a.variant === 'ai' ? '国际版' : '国内版') : (a.platform === 'trae' ? (a.variant === 'global' ? '国际版' : '国内版') : '');
+    const fullRaw = (a.last_message || '尚未签到') + (a.probe_message ? ('\n最近体检：' + a.probe_message) : '');
+
+    const metricsHtml = renderMetricsByScheme(scheme, a, m, o);
+
+    // 失败卡片保留一行精简失败原因（不带灰底大框，方便用户一眼知道为何失败；悬停看完整原文）
+    let failNote = '';
+    if (stCls === 'fail') {
+      const msg = String(a.last_message || '登录态失效，请重新登录');
+      const short = msg.length > 26 ? msg.slice(0, 25) + '…' : msg;
+      failNote = '<div class="shx-off-fail" title="' + esc(msg) + '">' + esc(short) + '</div>';
+    }
+
+    // 橙框行：所有卡片固定统一，左体检短状态，右上次签到时间；彻底不输出 cred_summary
+    const pb = formatUnifiedProbe(a);
+    const lastText = a.last_time ? ('上次 ' + (isToday(a.last_time) ? fmtHM(a.last_time) : fmtFull(a.last_time))) : '上次 —';
+    const statusRow = '<div class="shx-off-status-row">' +
+      '<span class="shx-off-probe ' + pb.stCls + '" title="' + esc(pb.tip) + '"><span class="shx-off-dot ' + pb.dotCls + '"></span>' + esc(pb.text) + '</span>' +
+      '<span class="shx-off-last">' + esc(lastText) + '</span>' +
+    '</div>';
+
+    return '<div class="acc-card' + (enabled ? '' : ' disabled') + '" data-card="' + esc(a.id) + '">' +
+      '<div class="acc-top">' + demoPlatLogoHtml(a.platform, '', pi[2]) +
+        '<div class="acc-title">' + demoNameRowHtml(a) +
+        '<div class="acc-plat-sub">' + esc(pi[2]) + (variantLabel ? ' · ' + variantLabel : '') + (enabled ? '' : ' · 已停用') + '</div></div>' +
+        '<span class="status-pill ' + esc(stCls) + '" title="' + esc(fullRaw) + '">' + esc(stText) + '</span></div>' +
+      metricsHtml +
+      failNote +
+      statusRow +
+      renderOfficialActions(a, enabled) +
+    '</div>';
+  }
+
+  function getOfficialFilteredAccounts() {
+    const src = getOfficialSourceAccounts();
+    const chip = S.officialChip || 'all';
+    return chip === 'all' ? src : src.filter(a => a.platform === chip);
+  }
+
+  function officialChipsHtml() {
+    const src = getOfficialSourceAccounts();
+    const counts = {};
+    src.forEach(a => { counts[a.platform] = (counts[a.platform] || 0) + 1; });
+    let html = '<button class="chip ' + ((S.officialChip || 'all') === 'all' ? 'active' : '') + '" data-chip="all">全部 (' + src.length + ')</button>';
+    const platNames = {};
+    src.forEach(a => { platNames[a.platform] = platInfo(a.platform)[2]; });
+    Object.keys(platNames).forEach(k => {
+      html += '<button class="chip ' + (S.officialChip === k ? 'active' : '') + '" data-chip="' + esc(k) + '">' + esc(platNames[k]) + ' (' + counts[k] + ')</button>';
+    });
+    return html;
+  }
+
+  function officialSummaryHtml() {
+    const src = getOfficialSourceAccounts().filter(a => a.enabled !== false);
+    let ok = 0, al = 0, fa = 0, wt = 0;
+    src.forEach(a => {
+      if (isToday(a.last_time) && a.last_status) {
+        if (a.last_status === 'success') ok++;
+        else if (a.last_status === 'already') al++;
+        else if (a.last_status === 'fail') fa++;
+        else wt++;
+      } else wt++;
+    });
+    return { ok, al, fa, wt };
+  }
+
+  function officialGridInnerHtml() {
+    const accs = getOfficialFilteredAccounts();
+    return accs.map(a => renderOfficialCard(a, S.scheme)).join('');
+  }
+
+  function renderOfficialApp() {
+    const sum = officialSummaryHtml();
+    const totalCount = getOfficialSourceAccounts().length;
+    const thTxt = S.theme === 'light' ? '🌙 深色' : '☀️ 浅色';
+    const curScheme = CARD_LAYOUTS.includes(S.scheme) ? S.scheme : 'A';
+    if (S.scheme !== curScheme) S.scheme = curScheme;
+    const layoutOpts = [
+      ['A', '三格宫格'],
+      ['C', '主副分层'],
+      ['D', '极简分栏'],
+      ['E', '整齐列表'],
+    ].map(([v, label]) => '<option value="' + v + '"' + (curScheme === v ? ' selected' : '') + '>' + label + '</option>').join('');
+
+    return '<div class="app-shell official-shell">' +
+      '<header class="topbar">' +
+        '<div class="brand">' +
+          '<div class="brand-logo" aria-hidden="true"><img class="brand-logo-img" src="assets/brand_logo.png" alt=""></div>' +
+          '<div class="brand-text"><h1>AgentHub <span class="brand-sub">每日签到中心</span></h1>' +
+          '<p class="muted small">Windows 桌面版 <span id="appVer">3.2.4-agenthub.3</span> · 已接入 <strong>12</strong> 个平台 · WorkBuddy / 豆包等协议级支持</p></div>' +
+        '</div>' +
+        '<div class="top-actions">' +
+          '<span class="edge-badge ok" id="edgeBadge" title="网页登录与豆包页面签名依赖本机 Microsoft Edge">Edge 就绪 · 可网页登录</span>' +
+          '<button class="btn btn-ghost" id="btnTheme" title="切换深色 / 浅色主题">' + thTxt + '</button>' +
+          '<select class="top-select" id="selCardScheme" title="切换账号卡片展示主题（自动记忆）" aria-label="卡片展示主题">' + layoutOpts + '</select>' +
+          '<button class="btn btn-ghost" id="btnOpenSettings">⚙ 设置</button>' +
+        '</div>' +
+      '</header>' +
+
+      '<section class="hero panel">' +
+        '<div class="hero-left">' +
+          '<div class="hero-title-row"><h2>今日签到概览</h2><span class="muted small" id="todayDateLabel">' + esc(new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })) + '</span></div>' +
+          '<div class="stat-pills">' +
+            '<div class="stat-pill st-success"><span class="stat-num" id="sumSuccess">' + sum.ok + '</span><span class="stat-label">签到成功</span></div>' +
+            '<div class="stat-pill st-already"><span class="stat-num" id="sumAlready">' + sum.al + '</span><span class="stat-label">今日已签</span></div>' +
+            '<div class="stat-pill st-fail"><span class="stat-num" id="sumFail">' + sum.fa + '</span><span class="stat-label">失败</span></div>' +
+            '<div class="stat-pill st-wait"><span class="stat-num" id="sumWait">' + sum.wt + '</span><span class="stat-label">待开窗/其他</span></div>' +
+          '</div>' +
+          '<p class="muted small hero-hint">「只读体检」只查询账号状态与余额、<strong>不会执行签到领取</strong>，适合先验证凭据是否有效；「一键签到」只处理已启用的账号。</p>' +
+        '</div>' +
+        '<div class="hero-right">' +
+          '<div class="run-controls">' +
+            '<button class="btn btn-primary btn-lg" id="btnRunAll">▶ 一键签到</button>' +
+            '<button class="btn btn-secondary btn-lg" id="btnProbeAll">🔍 只读体检全部</button>' +
+          '</div>' +
+          '<div class="hero-sub-actions"><button class="btn btn-link" id="btnQuickConn">↻ 刷新平台接口连通状态</button></div>' +
+        '</div>' +
+      '</section>' +
+
+      '<nav class="tabs" role="tablist">' +
+        '<button class="tab' + ((S.officialTab || 'accounts') === 'accounts' ? ' active' : '') + '" data-tab="accounts" role="tab">我的账号 <span class="count-badge" id="accountCountBadge">' + totalCount + '</span></button>' +
+        '<button class="tab' + ((S.officialTab || 'accounts') === 'platforms' ? ' active' : '') + '" data-tab="platforms" role="tab">平台接入与自检 <span class="count-badge soft">12/12 在线</span></button>' +
+        '<button class="tab" data-tab="history" role="tab">签到记录</button>' +
+      '</nav>' +
+
+      '<main class="tab-panel active">' +
+        ((S.officialTab || 'accounts') === 'platforms'
+          ? demoPlatformsInnerHtml()
+          : ('<div class="toolbar">' +
+              '<div class="filter-chips" id="platformChips">' + officialChipsHtml() + '</div>' +
+              '<button class="btn btn-primary" id="btnOpenAdd">＋ 添加账号</button>' +
+            '</div>' +
+            '<div id="accountsGrid" class="cards-grid">' + officialGridInnerHtml() + '</div>')) +
+      '</main>' +
+      '<footer class="footer muted small">' +
+        '<span>凭据使用 Windows DPAPI 加密存储（仅当前 Windows 用户可解），数据保存在本机 <code>%LOCALAPPDATA%\\AgentHub</code></span>' +
+        '<span class="author-credit-wrap">' +
+          '<span class="author-credit" tabindex="0">山归时有雾（仅供学习交流，非商业使用）</span>' +
+          '<span class="wechat-card" role="tooltip">' +
+            '<span class="wechat-card-title">欢迎学习交流</span>' +
+            '<span class="wechat-qr-box"><img src="assets/wechat_qr.png" alt="微信二维码" width="180" height="180"></span>' +
+            '<span class="wechat-card-sub">微信扫码添加好友</span>' +
+          '</span>' +
+        '</span>' +
+      '</footer>' +
+    '</div>';
+  }
+
+  /* 局部热更新：只替换 accountsGrid 的卡片内容，顶栏与下拉框 DOM 原样不动，不丢焦点、不闪屏 */
+  function renderOfficialGridOnly() {
+    const grid = document.getElementById('accountsGrid');
+    if (!grid) { renderMain(); return; }
+    grid.innerHTML = officialGridInnerHtml();
+    const badge = document.getElementById('accountCountBadge');
+    if (badge) badge.textContent = String(getOfficialSourceAccounts().length);
+    const chips = document.getElementById('platformChips');
+    if (chips) chips.innerHTML = officialChipsHtml();
+    const sum = officialSummaryHtml();
+    ['sumSuccess:ok', 'sumAlready:al', 'sumFail:fa', 'sumWait:wt'].forEach(pair => {
+      const [id, k] = pair.split(':');
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(sum[k]);
+    });
+    autoFitNumbers();
+    if (demoRemarkEditId) positionDemoRemarkPopover();
+  }
+
+  /* 深浅主题切换：跟原 exe 一样只改 data-theme 与按钮文字，CSS 变量自动换肤，绝不重绘卡片 */
+  function applyOfficialThemeDOM(theme, persist) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    S.theme = t;
+    document.documentElement.dataset.theme = t;
+    document.body.dataset.theme = t;
+    const b = document.getElementById('btnTheme');
+    if (b) b.textContent = t === 'light' ? '🌙 深色' : '☀️ 浅色';
+    if (persist) lsSet('sh_official_theme', t);
+    const qb = document.getElementById('btnBarQuickTheme');
+    if (qb) qb.textContent = t === 'light' ? '🌙 切到深色' : '☀️ 切到浅色';
+  }
+
+  /* 卡片主题热切换：对应正式程序里的 applyCardLayout(layout, true) */
+  function applyOfficialLayoutDOM(layout, persist) {
+    const safe = CARD_LAYOUTS.includes(layout) ? layout : 'A';
+    S.scheme = safe;
+    const sel = document.getElementById('selCardScheme');
+    if (sel && sel.value !== safe) sel.value = safe;
+    renderOfficialGridOnly();
+    if (persist) lsSet('sh_official_layout', safe);
+  }
+
+  function renderMain() {
+    const root = document.getElementById('mainArea');
+    if (S.view === 'official') {
+      root.innerHTML = renderOfficialApp();
+      autoFitNumbers();
+      return;
+    }
+    const modeDesc = S.opt.mode === 'pure'
+      ? '<b>当前数据模式：纯前端优化</b>（只改 app.js 和 styles.css，不改 Python）。注：鼠标悬停任意指标格可查看该数值来源（签到回传 / 体检消息解析）与完整说明；若关掉左侧「从今日体检消息里解析」开关，可看到完全不碰体检文字时的保守效果。'
+      : '<b>当前数据模式：前端 + 后端小配合</b>（连签、体检余额回写、豆包已签积分都走结构化字段，不靠正则猜文字；切到「只看 WB/豆包 / 只体检未签到」场景对比最明显）。';
+    const probeNote = S.opt.scenario === 'probe_only'
+      ? '<div class="ctrl-hint" style="margin-top:0.3rem;color:#fbbf24">💡 当前是「只体检未签到」场景：原版卡片三张全空或只有一句「尚未签到」；切一下上方「数据来源 / 落地范围」两个选项，可以看到纯前端解析 vs 后端字段配合的差别（其中「体检未签但可领 +100」在纯前端模式下豆包也能从消息解析，WorkBuddy 因体检文本不带金额只提示有入口，后端小配合可把精确金额带回来）。</div>'
+      : '';
+
+    let html = '<div class="notice-bar">' + modeDesc + probeNote +
+      '<div class="nb-links">原版漏显说明：① WorkBuddy 今日已签其实存了 last_points，但原版前端写死 status===' + "'success'" + ' 才显示；② 豆包今日已签 points 写死为 0（真实额度在「今天领 X 额度」里）；③ 连签只在文字里；④ 体检拿到的余额被 runner.py 丢弃未回写。</div></div>';
+
+    if (S.view === 'gallery') {
+      html += '<div class="filter-chips" style="justify-content:space-between">' +
+        '<div style="font-size:0.86rem;font-weight:700">6 个版本同数据并排对比（同一列卡片尺寸、同一批模拟数据）<span style="font-weight:400;color:var(--muted);margin-left:0.5rem">看中的直接点右边按钮进入精调</span></div>' +
+      '</div>';
+      for (const sm of SCHEMES_META) {
+        const accs = getFilteredAccounts().slice(0, 3); // 总览每个方案展示前 3 张代表卡，屏幕更聚焦
+        const badgeCls = sm.key === 'A' ? 'rec-tag' : (sm.key === 'orig' ? '' : 'info-tag');
+        const badgeHtml = sm.badge ? '<span class="' + badgeCls + '">' + esc(sm.badge) + '</span>' : '';
+        html += '<section class="scheme-band" data-band="' + sm.key + '">' +
+          '<div class="scheme-band-head">' +
+            '<div><div class="scheme-band-title">' + esc(sm.name) + badgeHtml + '</div>' +
+            '<div class="scheme-band-desc">' + esc(sm.desc) + '</div></div>' +
+            '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">' +
+              (sm.key === 'orig' ? '' : '<button class="btn btn-secondary btn-sm" data-pick-scheme="' + sm.key + '">用这个方案并微调 →</button>') +
+            '</div>' +
+          '</div>' +
+          renderByTheme(sm.key, accs) +
+        '</section>';
+      }
+    } else {
+      const sm = SCHEMES_META.find(x => x.key === S.scheme) || SCHEMES_META[1];
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem">' +
+        '<div><div style="font-size:1.05rem;font-weight:700">' + esc(sm.name) + '</div><div style="font-size:0.8rem;color:var(--muted)">' + esc(sm.desc) + '</div></div>' +
+        '<button class="btn btn-ghost btn-sm" id="btnQuickCompareOrig">并排对照原版 →</button>' +
+      '</div>' +
+      '<div id="focusStages">' + renderByTheme(S.scheme, getFilteredAccounts()) + '</div>';
+
+      if (window._compareOrig) {
+        const accs = getFilteredAccounts();
+        html += '<section class="scheme-band" style="border-color:var(--primary)">' +
+          '<div class="scheme-band-head"><div class="scheme-band-title">下方原版 vs 上方当前方案 并排同屏对照</div>' +
+          '<button class="btn btn-ghost btn-sm" id="btnCloseCompare">收起原版对照</button></div>' +
+          renderByTheme('orig', accs) +
+        '</section>';
+      }
+    }
+    root.innerHTML = html;
+    autoFitNumbers();
+  }
+
+  /* 自动字号微调：保证数值完整显示，绝不把 12,480 挤成省略号（极小屏或 10 位以上超长数字才降到下限并用 title 兜底） */
+  function autoFitNumbers() {
+    const boxes = document.querySelectorAll('#mainArea .shx-val, #mainArea .shx-row-c .rv, #mainArea .shx-item-e .ev');
+    boxes.forEach(box => {
+      box.style.fontSize = '';
+      let numEl = box.querySelector('.shx-num') || box;
+      const over = () => (numEl.scrollWidth > numEl.clientWidth + 1) || (box.scrollWidth > box.clientWidth + 1);
+      if (!over()) return;
+      let fs = parseFloat(getComputedStyle(box).fontSize) || 18;
+      const minFs = Math.max(12.5, fs * 0.64);
+      let guard = 0;
+      while (fs > minFs && over() && guard < 40) {
+        fs = Math.max(minFs, fs - 0.4);
+        box.style.fontSize = fs.toFixed(2) + 'px';
+        guard++;
+      }
+    });
+  }
+
+  /* ================= 模态框：落地改动清单 & 导出配置 ================= */
+  function openModal(title, bodyHtml) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml;
+    document.getElementById('modalMask').classList.add('open');
+  }
+  function closeModal() { closeDemoRemarkPopover(); document.getElementById('modalMask').classList.remove('open'); }
+
+  function schemeCssSnippet(scheme) {
+    // 给用户看的核心样式摘要说明
+    const map = {
+      A: '三列 grid（grid-template-columns: repeat(3, minmax(0,1fr))）+ 浅底圆角小格（--panel-soft）+ 标签 0.72rem 灰字 + 数值等宽 tabular-nums 大字',
+      B: 'flex-wrap 横向胶囊（border-radius:999px，浅底语义色 primary-soft/success-soft/wait-soft）+ 胶囊内标签与数值同行',
+      C: '左右两列 grid，左侧主余额大字（约 1.65rem）+ 右侧上下两行标签左/数值右（细分隔线）',
+      D: '三列无底色 grid + 列间 1px var(--border) 竖分隔线 + 大字号等宽数字',
+      E: '单列圆角浅底容器内 3 行 flex space-between（左图标标签、右加粗数值，行间虚线分隔）',
+    };
+    return map[scheme] || '';
+  }
+
+  function showChangeLog() {
+    const o = S.opt;
+    const isBackend = o.mode === 'backend';
+    const html =
+      '<p style="margin-top:0"><b>重要承诺：当前仍在 Demo 阶段，正式源码（<span class="mono">desktop\\src</span>）和已打包的 exe 一行都没动。</b>等你在 Demo 里确认效果并说一句「定稿部署」，妹妹才会改正式源码、跑全量回归测试、重新打包并同步 <span class="mono">release</span> 与 <span class="mono">desktop\\dist</span>。</p>' +
+      '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">一、已按哥哥本轮 3 条意见锁定的结构</h3>' +
+      '<ul style="margin:0.2rem 0;padding-left:1.2rem">' +
+        '<li><b>保留原 exe 右上角深色/浅色按钮</b>（<span class="mono">#btnTheme</span>）：仍是原来的 🌙/☀️ 一键切换、原 <span class="mono">applyTheme</span> 逻辑，点击后只改 CSS 主题变量、<b>完全不重绘卡片</b>（零闪烁）。</li>' +
+        '<li><b>在深色/浅色按钮正右侧、⚙ 设置按钮左侧新增卡片主题下拉列表</b>：只显示 <b>三格宫格 / 主副分层 / 极简分栏 / 整齐列表</b> 四个主题名（对应 A/C/D/E，不含 B 和原版，不露出任何主题编号或字母前缀），切换立即热更新并自动记忆。</li>' +
+        '<li><b>热切换实现</b>：切换下拉框时立即更新本地变量并调用卡片重绘（<span class="mono">renderAccounts(S.state, true)</span>，且把方案 key 一并纳入 <span class="mono">renderAccounts</span> 的签名数组 <span class="mono">sig</span>，防止后台轮询缓存导致切完不刷新或被回刷覆盖）；<b>顶栏 DOM 本身不重绘</b>，下拉框不丢焦点、页面不滚动、切换瞬时完成。</li>' +
+        '<li><b>选择持久化记忆</b>：与 <span class="mono">theme</span> 完全同款，存进后端 <span class="mono">settings.json</span>（<span class="mono">config.py</span> 的 <span class="mono">DEFAULT_SETTINGS</span> 加 <span class="mono">"card_layout": "A"</span>，并在 <span class="mono">load_settings</span> 里加合法值白名单校验 <span class="mono">A/C/D/E</span>），重启 exe 依然记得上次选的卡片主题。</li>' +
+        '<li><b>删除红框内容</b>：卡片不再渲染 <span class="mono">cred_summary</span>（<span class="mono">codebuddy.cn · UID…</span>、<span class="mono">Cookie … 字符</span> 等凭据细节一律不上卡片）。</li>' +
+        '<li><b>统一保留橙框体检行</b>：每张卡片固定有且只有一行「● 体检：凭据正常 · 08:50」格式的短状态行（绿点=正常、红点=凭据失效、黄点=查询异常、空心灰点=尚未体检），位置与样式每张完全一致；原右侧「上次 09:12」合并到这行的右侧（未签过显示「上次 —」），鼠标悬停可看完整未删减体检原文。失败卡片额外保留一行简短红字原因，避免用户看不到报错。</li>' +
+      '</ul>' +
+      '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">二、定稿部署时涉及的文件与回归保障</h3>' +
+      '<table><tr><th style="width:13rem">文件</th><th>改动内容</th></tr>' +
+      '<tr><td class="mono">desktop/src/static/index.html</td><td>仅在 <span class="mono">#btnTheme</span> 之后、<span class="mono">#btnOpenSettings</span> 之前插入 1 个 <span class="mono">&lt;select class="top-select" id="selCardScheme"&gt;</span>（4 个 option）。其余结构不动。</td></tr>' +
+      '<tr><td class="mono">desktop/src/static/app.js</td><td>① 新增 <span class="mono">applyCardLayout(v)</span>（校验仅 A/C/D/E，更新 <span class="mono">S.cardLayout</span>、强制重绘网格、POST 保存设置，与 <span class="mono">applyTheme</span> 同构）；② 启动初始化时读 <span class="mono">st.settings.card_layout</span> 并同步下拉框选中项；③ <span class="mono">bindEvents</span> 给下拉框绑 <span class="mono">change</span> 事件；④ <span class="mono">renderAccounts</span> 的 <span class="mono">sig</span> 加入 <span class="mono">S.cardLayout</span>；⑤ 卡片内部按当前方案渲染 A/C/D/E 指标区 + 固定体检短行 + 原样操作按钮（<span class="mono">data-act</span>、<span class="mono">.status-pill</span>、<span class="mono">.enable-cb</span> 等原有选择器全部保留，确保既有 E2E 断言不破），去掉 <span class="mono">cred_summary</span> 行；⑥ 放开「今日已签」不显示今日积分的限制并解析豆包「今天领 X 额度」，「可领 +X」与已领严格区分。</td></tr>' +
+      '<tr><td class="mono">desktop/src/static/styles.css</td><td>新增 A/C/D/E 四套指标的 <span class="mono">.shx-</span> 样式（只展示当前选中的一套）、<span class="mono">.top-select</span>（严格与 <span class="mono">.btn-ghost</span> 同高，配 <span class="mono">color-scheme</span> 保证深色模式下拉弹层也是深色底白字）、<span class="mono">.shx-off-status-row</span>。全部沿用现有 CSS 变量与 rem 单位，<b>自动继承深浅双主题与 DPI 缩放</b>。</td></tr>' +
+      '<tr><td class="mono">desktop/src/config.py</td><td>仅 2 行：默认值表加 <span class="mono">"card_layout": "A"</span>，加载校验处加一行合法值限定（非法值自动回退 A）。<b>不碰签到逻辑、不碰 accounts.json 结构、不碰 history 数据库。</b></td></tr></table>' +
+      '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">三、数据来源落地范围（当前选择：<span style="color:var(--primary)">' + (isBackend ? '前端 + 后端小配合' : '纯前端优化') + '</span>）</h3>' +
+      (isBackend
+        ? '<ul style="margin:0.2rem 0;padding-left:1.2rem">' +
+          '<li><b>额外改动 <span class="mono">runner.py</span> + <span class="mono">storage.py</span>（last_keys 白名单）+ 3 个平台适配器</b>：体检查到的余额回写 <span class="mono">last_balance</span>、连签和今日已领/可领走结构化 JSON 字段（老账号无字段时自动回退前端解析，不碰 history 历史表）。</li>' +
+          '<li><b>收益</b>：「只体检未签到」场景下 WorkBuddy 也能拿到精确可领金额、豆包已签积分直接读字段不用正则。</li></ul>'
+        : '<ul style="margin:0.2rem 0;padding-left:1.2rem"><li><b>签到业务后端（runner.py / storage.py / 各平台适配器）完全一行不改</b>，数据全部来自现有账号字段 + 签到/体检消息文本解析（已覆盖 WorkBuddy / 豆包 / MiniMax 等真实格式）。改动面最小、最不容易带出新 BUG。</li></ul>') +
+      '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">四、回归测试清单（定稿部署必跑）</h3>' +
+      '<p style="font-size:0.85rem">源码冒烟 75+ 项（新增 A/C/D/E 四种布局渲染、下拉热切换、settings.card_layout 持久化与脏值回退、体检行统一生成、无 cred_summary 输出断言）+ <b>8 组分辨率/DPI 矩阵</b>（含 1080p 150% 缩放 1280×720 逻辑分辨率下顶栏 5 个控件不溢出、不换行遮挡）+ <b>真 exe E2E 45+ 项</b>（重点核验 WorkBuddy 二维码、豆包扫码自动保存、以及 <span class="mono">probe_does_not_overwrite_signin_pill</span> 等以 <span class="mono">.acc-card[data-card] .status-pill</span> 为锚点的断言全部 PASS）。</p>' +
+      '<h3 style="margin:0.8rem 0 0.3rem;font-size:0.95rem">五、当前配置单</h3><pre>' + esc(prettyConfigText()) + '</pre>';
+    openModal('落地改动清单（哥哥说「定稿部署」后才会执行）', html);
+  }
+
+  function prettyConfigText() {
+    const o = S.opt;
+    const schemeNames = { A: '三格宫格', C: '主副分层', D: '极简分栏', E: '整齐列表' };
+    const lines = [
+      '【AgentHub 卡片主题 · 配置单】',
+      '1. 深浅主题：保留原 exe 右上角「深色/浅色」按钮，一键热切换、持久化记忆',
+      '2. 卡片主题下拉框：放在「深色/浅色」按钮正右侧、设置按钮左侧，选项为 A / C / D / E 四项，切换立即生效',
+      '3. 当前预览默认选中方案：' + (schemeNames[S.scheme] || schemeNames.A) + '（首次打开默认 A）',
+      '4. 卡片底部调整：删除红框凭据摘要（UID / Cookie 字符数等不上卡片）；每张卡固定保留统一格式的橙框体检状态行「● 体检：凭据正常 · 时间」，上次签到时间合并到该行右侧',
+      '5. 指标数据来源范围：' + (o.mode === 'pure' ? '纯前端优化（不动 runner.py/适配器，只加 config.py 的 card_layout 白名单存布局偏好）' : '前端 + 后端小配合（额外体检回写余额、连签与今日收益走结构化字段）'),
+      '细节参数：',
+      '- 今日已签也显示今日积分：' + (o.includeAlready ? '是' : '否'),
+      '- 纯前端解析体检消息：' + (o.pureProbe ? '是' : '否') + '；显示「可领 +X」待领胶囊：' + (o.claimHint ? '是' : '否'),
+      '- 第一格标签：' + ({ auto: '按平台智能（积分余额/剩余额度/Credits）', bal: '余额', points: '积分余额', mix: '余额/额度', custom: '自定义=' + o.customBal }[o.balLabel] || o.balLabel),
+      '- 第二格标签：' + ({ fixed: '今日积分', auto: '智能（未领今日积分/已领今日已领）', claim: '今日已领', income: '今日收益' }[o.ptsLabel] || o.ptsLabel),
+      '- 第三格标签：' + o.streakLabel,
+      '- 显示小单位（积分/额度/天）：' + (o.showUnit ? '是' : '否') + '；数值字号：' + Number(o.numSize).toFixed(2) + 'rem',
+      '- 小图标：' + ({ svg: '线性小图标', emoji: 'Emoji', none: '无图标' }[o.iconMode] || o.iconMode) + '；数字配色：' + (o.tone === 'mixed' ? '语义色点缀' : '全部主文字色'),
+      '- 无数据占位：' + ({ dash: '— 对齐', dim: '淡色 —', hide: '隐藏该格' }[o.emptyMode] || o.emptyMode),
+    ];
+    if (S.note && S.note.trim()) {
+      lines.push('', '【哥哥的补充留言】', S.note.trim());
+    }
+    lines.push('', '说明：哥哥确认说「定稿部署」后再改正式程序源码、跑回归测试并重新打包 exe。');
+    return lines.join('\n');
+  }
+
+  async function copyText(t, msg) {
+    try {
+      await navigator.clipboard.writeText(t);
+      toast(msg || '已复制到剪贴板，直接粘贴发给豆包即可～');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(msg || '已复制到剪贴板'); }
+      catch (e2) {
+        openModal('请手动复制下面内容', '<pre>' + esc(t) + '</pre>');
+      }
+      ta.remove();
+    }
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ================= 控件绑定与同步 ================= */
+  function syncControlsFromState() {
+    const o = S.opt;
+    document.getElementById('optScenario').value = o.scenario;
+    document.querySelectorAll('input[name="dmode"]').forEach(r => { r.checked = (r.value === o.mode); });
+    document.querySelectorAll('.radio-card[data-mode]').forEach(el => el.classList.toggle('active', el.dataset.mode === o.mode));
+    document.getElementById('optIncludeAlready').checked = o.includeAlready;
+    document.getElementById('optPureProbe').checked = o.pureProbe;
+    document.getElementById('optClaimHint').checked = o.claimHint;
+    document.getElementById('optBalLabel').value = o.balLabel;
+    const cb = document.getElementById('optCustomBal');
+    cb.value = o.customBal;
+    cb.style.display = o.balLabel === 'custom' ? 'block' : 'none';
+    document.getElementById('optPtsLabel').value = o.ptsLabel;
+    document.getElementById('optStreakLabel').value = o.streakLabel;
+    document.getElementById('optUnitSmart').checked = o.unitSmart;
+    document.getElementById('optShowUnit').checked = o.showUnit;
+    document.getElementById('optNumSize').value = o.numSize;
+    document.getElementById('lblNumSize').textContent = Number(o.numSize).toFixed(2) + 'rem';
+    document.getElementById('optIconMode').value = o.iconMode;
+    document.getElementById('optTone').value = o.tone;
+    document.getElementById('optMetricsPos').value = o.metricsPos;
+    document.getElementById('optEmptyMode').value = o.emptyMode;
+    document.getElementById('optTimePos').value = o.timePos;
+    document.getElementById('optShowSub').checked = o.showSub;
+    document.getElementById('optShowSource').checked = o.showSource;
+    document.getElementById('optMsgMode').value = o.msgMode;
+    document.getElementById('optDedupMsg').checked = o.dedupMsg;
+    document.getElementById('optDedupProbe').checked = o.dedupProbe;
+    document.getElementById('optCardMin').value = o.cardMin;
+    document.getElementById('lblCardMin').textContent = o.cardMin + 'px';
+    document.getElementById('optGridCols').value = String(o.gridCols);
+    document.getElementById('optFilter').value = o.filter;
+
+    if (S.view === 'official') {
+      if (!CARD_LAYOUTS.includes(S.scheme)) S.scheme = 'A';
+      if (S.theme !== 'light') S.theme = 'dark';
+    }
+    document.body.classList.toggle('official-preview-mode', S.view === 'official');
+
+    // 分段按钮高亮
+    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+    document.querySelectorAll('#schemeSeg button').forEach(b => b.classList.toggle('active', b.dataset.scheme === S.scheme));
+    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === S.theme));
+    document.querySelectorAll('[data-bar-view]').forEach(b => b.classList.toggle('active', b.dataset.barView === S.view));
+    const wbTools = document.getElementById('barWbTools');
+    if (wbTools) wbTools.style.display = S.view === 'official' ? 'none' : 'inline-flex';
+    const schemeWrap = document.getElementById('barSchemeWrap');
+    if (schemeWrap) schemeWrap.style.display = S.view === 'focus' ? 'inline-flex' : 'none';
+    const barSchemeF = document.getElementById('barSchemeFocus');
+    if (barSchemeF) barSchemeF.value = S.scheme;
+    const barCmp = document.getElementById('btnBarCmpOrig');
+    if (barCmp) {
+      barCmp.classList.toggle('btn-primary', !!window._compareOrig);
+      barCmp.textContent = window._compareOrig ? '取消对比原版' : '上下对比原版';
+    }
+    const barWbTh = document.getElementById('btnBarWbTheme');
+    if (barWbTh) barWbTh.textContent = '工作台底色：' + ({ dark: '深色', light: '浅色', both: '深浅并排' }[S.theme] || '深色');
+    const quickTh = document.getElementById('btnBarQuickTheme');
+    if (quickTh) quickTh.textContent = document.documentElement.dataset.theme === 'light' ? '🌙 切到深色' : '☀️ 切到浅色';
+    const barScen = document.getElementById('barScenario');
+    if (barScen) barScen.value = o.scenario;
+    const barMode = document.getElementById('barMode');
+    if (barMode) barMode.value = o.mode;
+    const pageTheme = S.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = pageTheme;
+    document.body.dataset.theme = pageTheme;
+  }
+
+  function bindEvents() {
+    // Demo 预览控制条事件
+    document.querySelectorAll('[data-bar-view]').forEach(b => {
+      b.addEventListener('click', () => {
+        const v = b.dataset.barView;
+        const prevView = S.view;
+        if (prevView === 'official') window._lastOfficialLayout = S.scheme;
+        S.view = v;
+        if (v === 'official') {
+          const savedOff = window._lastOfficialLayout || lsGet('sh_official_layout');
+          S.scheme = CARD_LAYOUTS.includes(savedOff) ? savedOff : 'A';
+          const savedOffTh = lsGet('sh_official_theme');
+          S.theme = savedOffTh === 'light' ? 'light' : 'dark';
+        } else if (v === 'focus' && !['A', 'B', 'C', 'D', 'E', 'orig'].includes(S.scheme)) {
+          S.scheme = 'A';
+        }
+        window._compareOrig = false;
+        syncControlsFromState();
+        if (v === 'official') applyOfficialThemeDOM(S.theme, false);
+        renderMain();
+      });
+    });
+    document.getElementById('barScenario').addEventListener('change', function () {
+      S.opt.scenario = this.value;
+      _officialCache = null;
+      S.officialChip = 'all';
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('barMode').addEventListener('change', function () {
+      S.opt.mode = this.value;
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('btnBarChangeLog').addEventListener('click', showChangeLog);
+    document.getElementById('btnBarCopyNote').addEventListener('click', () => {
+      document.getElementById('btnCopyNote').click();
+    });
+    document.getElementById('btnBarQuickTheme').addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      const next = cur === 'light' ? 'dark' : 'light';
+      if (S.view === 'official') {
+        applyOfficialThemeDOM(next, true);
+      } else {
+        S.theme = next;
+        applyOfficialThemeDOM(next, false);
+        S.theme = next;
+        syncControlsFromState();
+      }
+    });
+    document.getElementById('barSchemeFocus').addEventListener('change', function () {
+      S.scheme = this.value;
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('btnBarCmpOrig').addEventListener('click', () => {
+      window._compareOrig = !window._compareOrig;
+      if (window._compareOrig && S.view !== 'focus') { S.view = 'focus'; }
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('btnBarWbTheme').addEventListener('click', () => {
+      const seq = ['dark', 'light', 'both'];
+      const next = seq[(seq.indexOf(S.theme) + 1) % seq.length];
+      S.theme = next;
+      document.documentElement.dataset.theme = next === 'light' ? 'light' : 'dark';
+      document.body.dataset.theme = next === 'light' ? 'light' : 'dark';
+      syncControlsFromState();
+    });
+
+    // 顶部视图/方案/主题切换
+    document.getElementById('viewSeg').addEventListener('click', e => {
+      const b = e.target.closest('button[data-view]');
+      if (!b) return;
+      S.view = b.dataset.view;
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('schemeSeg').addEventListener('click', e => {
+      const b = e.target.closest('button[data-scheme]');
+      if (!b) return;
+      S.scheme = b.dataset.scheme;
+      S.view = 'focus';
+      window._compareOrig = false;
+      syncControlsFromState();
+      renderMain();
+    });
+    document.getElementById('themeSeg').addEventListener('click', e => {
+      const b = e.target.closest('button[data-theme-val]');
+      if (!b) return;
+      S.theme = b.dataset.themeVal;
+      syncControlsFromState();
+      renderMain();
+    });
+
+    // 单选模式
+    document.querySelectorAll('input[name="dmode"]').forEach(r => {
+      r.addEventListener('change', () => {
+        S.opt.mode = r.value;
+        syncControlsFromState();
+        renderMain();
+      });
+    });
+
+    const mapSel = [
+      ['optScenario', 'scenario', 'string'],
+      ['optBalLabel', 'balLabel', 'string'],
+      ['optCustomBal', 'customBal', 'string'],
+      ['optPtsLabel', 'ptsLabel', 'string'],
+      ['optStreakLabel', 'streakLabel', 'string'],
+      ['optNumSize', 'numSize', 'float'],
+      ['optIconMode', 'iconMode', 'string'],
+      ['optTone', 'tone', 'string'],
+      ['optMetricsPos', 'metricsPos', 'string'],
+      ['optEmptyMode', 'emptyMode', 'string'],
+      ['optTimePos', 'timePos', 'string'],
+      ['optMsgMode', 'msgMode', 'string'],
+      ['optCardMin', 'cardMin', 'int'],
+      ['optGridCols', 'gridCols', 'int'],
+      ['optFilter', 'filter', 'string'],
+    ];
+    mapSel.forEach(([id, key, type]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        let v = el.value;
+        if (type === 'float') v = parseFloat(v);
+        if (type === 'int') v = parseInt(v, 10);
+        S.opt[key] = v;
+        syncControlsFromState();
+        renderMain();
+      });
+    });
+
+    const mapChk = [
+      ['optIncludeAlready', 'includeAlready'],
+      ['optPureProbe', 'pureProbe'],
+      ['optClaimHint', 'claimHint'],
+      ['optUnitSmart', 'unitSmart'],
+      ['optShowUnit', 'showUnit'],
+      ['optShowSub', 'showSub'],
+      ['optShowSource', 'showSource'],
+      ['optDedupMsg', 'dedupMsg'],
+      ['optDedupProbe', 'dedupProbe'],
+    ];
+    mapChk.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', function () {
+        S.opt[key] = !!this.checked;
+        renderMain();
+      });
+    });
+
+    document.getElementById('optNote').addEventListener('input', function () { S.note = this.value; });
+
+    document.getElementById('btnResetOpt').addEventListener('click', () => {
+      S.opt = { ...DEFAULT_OPT };
+      S.note = '';
+      document.getElementById('optNote').value = '';
+      window._compareOrig = false;
+      syncControlsFromState();
+      renderMain();
+      toast('已恢复默认推荐参数');
+    });
+
+    // 主区域委托点击
+    document.getElementById('mainArea').addEventListener('click', e => {
+      if (S.view === 'official') {
+        // 1) 原版深色/浅色按钮：只切 data-theme，不碰卡片 DOM
+        if (e.target.closest('#btnTheme')) {
+          const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+          applyOfficialThemeDOM(cur === 'light' ? 'dark' : 'light', true);
+          return;
+        }
+        // 2) 平台筛选 chip
+        const chip = e.target.closest('.chip[data-chip]');
+        if (chip) {
+          S.officialChip = chip.dataset.chip;
+          renderOfficialGridOnly();
+          return;
+        }
+        // 3) 卡片操作按钮：本地模拟真实反馈，体验橙框体检行与今日积分实时更新
+        const actBtn = e.target.closest('button[data-act]');
+        if (actBtn) {
+          const act = actBtn.dataset.act;
+          const id = actBtn.dataset.id;
+          const src = getOfficialSourceAccounts();
+          const a = src.find(x => x.id === id);
+          if (act === 'probe' && a) {
+            a.probe_time = Date.now();
+            const wasFail = a.last_status === 'fail' && a.auth_failed;
+            a.probe_status = wasFail ? 'fail' : 'success';
+            a.probe_message = wasFail ? '凭据已失效，请重新登录' : '凭据有效 · 今日额度查询正常';
+            a._sim = a._sim || {};
+            a._sim.balTime = Date.now();
+            a._sim.balSource = 'probe';
+            renderOfficialGridOnly();
+            toast('模拟体检完成：' + (wasFail ? '凭据失效' : '凭据正常') + '，上方体检短行已实时刷新', wasFail ? 'info' : 'success');
+            return;
+          }
+          if (act === 'signin' && a) {
+            const earned = Number(a._sim && a._sim.earned != null ? a._sim.earned : (a.last_points || 100)) || 100;
+            a.last_status = 'success';
+            a.last_time = Date.now();
+            a.last_points = earned;
+            const newBal = (a._sim && a._sim.earned != null ? (Number(a.last_balance || 0) + earned) : (Number(a.last_balance || 0) + earned));
+            a.last_balance = newBal;
+            if (a._sim) { a._sim.balTime = Date.now(); a._sim.balSource = 'signin'; a._sim.streak = (a._sim.streak || 0) + 1; }
+            a.last_message = '签到成功 · 连续 ' + ((a._sim && a._sim.streak) || 1) + ' 天';
+            renderOfficialGridOnly();
+            toast('模拟签到成功：今日积分与余额已更新', 'success');
+            return;
+          }
+          if (act === 'add-plat' || act === 'open-login-plat') { toast('Demo 预览：正式 exe 中此处弹出「添加该平台账号」窗口，支持网页登录或粘贴凭据'); return; }
+          if (act === 'edit') { openDemoRemarkModal(id); return; }
+          if (act === 'delete') { toast('Demo 预览不会真的删除卡片；正式程序删除逻辑保持原样'); return; }
+        }
+        if (e.target.closest('#btnOpenSettings')) {
+          openModal('设置（与原 exe 完全一致，不塞进卡片主题）',
+            '<p>卡片展示主题<b>不放进设置弹窗</b>，而是按你的意见放在顶栏「🌙 深色 / ☀️ 浅色」按钮右侧的下拉列表里，点一下立即切换。</p>' +
+            '<p>这里的自动签到时间、开机自启、代理、豆包浏览器开关等原有设置项与保存逻辑全部保持原样不动。</p>');
+          return;
+        }
+        if (e.target.closest('#btnOpenAdd')) { toast('添加账号流程与原 exe 一致（不在本卡片 Demo 内展开）'); return; }
+        if (e.target.closest('#btnRunAll') || e.target.closest('#btnProbeAll')) {
+          const isProbe = e.target.closest('#btnProbeAll') !== null;
+          const src = getOfficialSourceAccounts();
+          src.forEach(a => {
+            if (a.enabled === false) return;
+            if (isProbe) {
+              a.probe_time = Date.now();
+              a.probe_status = a.last_status === 'fail' && a.auth_failed ? 'fail' : 'success';
+            } else if (a.last_status !== 'fail') {
+              a.last_status = a.last_status === 'already' ? 'already' : 'success';
+              a.last_time = Date.now();
+            }
+          });
+          renderOfficialGridOnly();
+          toast(isProbe ? '模拟：已批量只读体检，全部启用账号的体检行时间已刷新' : '模拟：已批量执行签到（仅演示卡片状态联动）', 'success');
+          return;
+        }
+        const offTabBtn = e.target.closest('.tab[data-tab]');
+        if (offTabBtn) {
+          const dt = offTabBtn.dataset.tab;
+          if (dt === 'accounts' || dt === 'platforms') {
+            S.officialTab = dt;
+            renderMain();
+          } else {
+            toast('签到记录页与原 exe 保持一致，本 Demo 预览「我的账号」与「平台接入与自检」');
+          }
+          return;
+        }
+        if (e.target.closest('#btnConnRefresh')) {
+          toast('已重新自检 12 平台接口（Demo 演示数据，12/12 在线）', 'success');
+          return;
+        }
+        if (e.target.closest('#btnQuickConn')) {
+          toast('平台接口连通状态已刷新（12/12 在线）');
+          return;
+        }
+      }
+      const pick = e.target.closest('button[data-pick-scheme]');
+      if (pick) {
+        S.scheme = pick.dataset.pickScheme;
+        S.view = 'focus';
+        window._compareOrig = false;
+        syncControlsFromState();
+        renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (e.target.closest('#btnQuickCompareOrig')) {
+        window._compareOrig = true;
+        renderMain();
+        return;
+      }
+      if (e.target.closest('#btnCloseCompare')) {
+        window._compareOrig = false;
+        renderMain();
+        return;
+      }
+      const db = e.target.closest('[data-demo-btn]');
+      if (db) {
+        toast('这是预览 Demo：按钮「' + db.dataset.demoBtn + '」仅作展示，不会执行真实操作');
+        return;
+      }
+    });
+    document.getElementById('mainArea').addEventListener('change', e => {
+      if (e.target.id === 'selCardScheme') {
+        applyOfficialLayoutDOM(e.target.value, true);
+        return;
+      }
+      if (e.target.classList.contains('enable-cb') && S.view === 'official') {
+        const id = e.target.dataset.id;
+        const a = getOfficialSourceAccounts().find(x => x.id === id);
+        if (a) a.enabled = !!e.target.checked;
+        const card = e.target.closest('.acc-card');
+        if (card) card.classList.toggle('disabled', !e.target.checked);
+        return;
+      }
+      if (e.target.matches('[data-demo-cb]')) {
+        e.preventDefault();
+        const card = e.target.closest('.acc-card');
+        if (card) card.classList.toggle('disabled', !e.target.checked);
+      }
+    });
+
+    // 顶部按钮与模态框
+    document.getElementById('btnChangeLog').addEventListener('click', showChangeLog);
+    document.getElementById('btnExport').addEventListener('click', () => {
+      // 导出时若当前在总览且想指定具体方案，默认取当前 scheme
+      copyText(prettyConfigText(), '定稿配置已复制，直接粘贴发给我就行～');
+      openModal('当前定稿配置单（已尝试复制到剪贴板）', '<p>直接按 Ctrl+C 复制下面文本，或者点「复制文本」按钮：</p><pre id="exportPre">' + esc(prettyConfigText()) + '</pre><button class="btn btn-primary btn-sm" id="btnCopyModalCfg">复制文本</button>');
+      setTimeout(() => {
+        const b = document.getElementById('btnCopyModalCfg');
+        if (b) b.onclick = () => copyText(prettyConfigText(), '已复制！');
+      }, 0);
+    });
+    document.getElementById('btnCopyNote').addEventListener('click', () => {
+      const noteVal = document.getElementById('optNote').value || S.note || '';
+      if (noteVal !== S.note) S.note = noteVal;
+      const txt = S.note.trim()
+        ? '豆包，我在小卡片 Demo 上看好了，配置如下（你先按这个再改一版 Demo / 或定稿部署）：\n\n' + prettyConfigText()
+        : '豆包，小卡片 Demo 配置如下，你看下（我说「定稿」后再部署到程序）：\n\n' + prettyConfigText();
+      copyText(txt, '留言 + 配置已复制，粘贴发到咱们对话框就行～');
+    });
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.addEventListener('click', e => {
+      const rBtn = e.target.closest('[data-remark-edit]');
+      if (rBtn) {
+        e.preventDefault(); e.stopPropagation();
+        openDemoRemarkPopover(rBtn.dataset.remarkEdit);
+        return;
+      }
+      if (e.target.closest('#demoRemarkPopoverSave')) { e.preventDefault(); saveDemoRemarkPopover(); return; }
+      if (e.target.closest('#demoRemarkPopoverCancel') || e.target.closest('#demoRemarkPopoverClose')) { e.preventDefault(); closeDemoRemarkPopover(); return; }
+      const sBtn = e.target.closest('[data-save-remark-id]');
+      if (sBtn) { e.preventDefault(); commitDemoRemark(sBtn.dataset.saveRemarkId, document.getElementById('demoModalRemarkInput').value); return; }
+      if (e.target.closest('[data-close-demo-modal]')) { e.preventDefault(); closeModal(); return; }
+      if (demoRemarkEditId) {
+        const pop = document.getElementById('demoRemarkPopover');
+        if (pop && !pop.contains(e.target) && !e.target.closest('.acc-name')) closeDemoRemarkPopover();
+      }
+    });
+    document.addEventListener('dblclick', e => {
+      const nm = e.target.closest('.acc-name');
+      if (!nm) return;
+      const card = nm.closest('[data-card]');
+      if (card) { e.preventDefault(); openDemoRemarkPopover(card.dataset.card); }
+    });
+    document.addEventListener('input', e => {
+      if (e.target.id === 'demoRemarkPopoverInput') {
+        demoClampInput(e.target);
+        demoUpdateCounter(e.target, document.getElementById('demoRemarkPopoverCount'));
+      } else if (e.target.id === 'demoModalRemarkInput') {
+        demoClampInput(e.target);
+        demoUpdateCounter(e.target, document.getElementById('demoModalRemarkCount'));
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.target && e.target.id === 'demoModalRemarkInput' && e.key === 'Enter') {
+        e.preventDefault();
+        const btn = document.querySelector('[data-save-remark-id]');
+        if (btn) commitDemoRemark(btn.dataset.saveRemarkId, e.target.value);
+      }
+    });
+    document.getElementById('demoRemarkPopoverInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveDemoRemarkPopover(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDemoRemarkPopover(); }
+    });
+    window.addEventListener('resize', () => { if (demoRemarkEditId) positionDemoRemarkPopover(); });
+    window.addEventListener('scroll', () => { if (demoRemarkEditId) positionDemoRemarkPopover(); }, true);
+    document.getElementById('modalMask').addEventListener('click', e => { if (e.target.id === 'modalMask') closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  }
+
+  syncControlsFromState();
+  bindEvents();
+  renderMain();
+})();
+</script>
+</body>
+</html>

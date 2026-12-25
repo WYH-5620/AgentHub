@@ -1,0 +1,77 @@
+{
+  "note": "12 平台官方品牌 LOGO 原图归档，版权归各平台厂商所有，仅用于界面标识对应接入平台。",
+  "items": [
+    {
+      "key": "workbuddy",
+      "source_file": "workbuddy_official_icon.svg",
+      "source_url": "https://download.codebuddy.ai/web/workbuddy-ai/0089b4928d9b3ee63d73a586194a94eda9b7f1dc/assets/workbuddy-CSL5_INX.svg (viewBox 0 0 560 560)",
+      "mode": "full_svg"
+    },
+    {
+      "key": "doubao",
+      "source_file": "doubao_official_avatar.png",
+      "source_url": "https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/doubao_avatar_red_v2.png",
+      "mode": "full_png"
+    },
+    {
+      "key": "teleagent",
+      "source_file": "teleagent_official_logo.svg",
+      "source_url": "https://ta.teleai.com.cn/favicon-ta-v2.svg",
+      "mode": "mark_transparent"
+    },
+    {
+      "key": "raccoon",
+      "source_file": "raccoon_official_logo.svg",
+      "source_url": "https://xiaohuanxiong.com/favicon.svg",
+      "mode": "mark_white_tile"
+    },
+    {
+      "key": "loomy",
+      "source_file": "loomy_official_icon.png",
+      "source_url": "https://loomy.xunfei.cn/icon.png",
+      "mode": "full_png"
+    },
+    {
+      "key": "astudio",
+      "source_file": "astudio_official_logo.svg",
+      "source_url": "https://agent.xfyun.cn/studio-portal/assets/logo-B-DIhbmk.svg",
+      "mode": "mark_transparent"
+    },
+    {
+      "key": "trae",
+      "source_file": "trae_official_favicon.png",
+      "source_url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae_website_prod_cn/favicon.png",
+      "mode": "native_png"
+    },
+    {
+      "key": "qoder",
+      "source_file": "qoder_official_logo.svg",
+      "source_url": "https://qoder.com/favIcon.svg",
+      "mode": "full_svg"
+    },
+    {
+      "key": "minimax",
+      "source_file": "minimax_official_touch.png",
+      "source_url": "https://agent.minimax.cn/assets/logo/apple-touch_v2.png",
+      "mode": "full_png_mask"
+    },
+    {
+      "key": "huawei",
+      "source_file": "huawei_codearts_official_logo.svg",
+      "source_url": "https://devcloud-res.hc-cdn.com/CodeArtsWorkWeb/126.12.2.20261216180633/hws/assets/codearts-logo-DOfpw9gr.svg",
+      "mode": "mark_transparent"
+    },
+    {
+      "key": "zhipu",
+      "source_file": "zhipu_official_512.png",
+      "source_url": "Apple App Store official artwork (com.zhipu.chatglm, seller Beijing Knowledge Atlas Technology Joint Stock Company Limited); shape verified identical to https://chatglm.cn/favicon.ico",
+      "mode": "white_png_mark"
+    },
+    {
+      "key": "dumate",
+      "source_file": "dumate_official_favicon.png",
+      "source_url": "https://dumate.baidu.com/app -> <link rel='icon' href='https://now.bdstatic.com/store/v2/d33e0f5/qianfan-desktop-h5/98ba2f7/favicon.png'>",
+      "mode": "native_png"
+    }
+  ]
+}

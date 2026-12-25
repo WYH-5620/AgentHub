@@ -1,0 +1,63 @@
+# Python bytecode / caches / virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller build output & local release binaries (exe is published via GitHub Releases)
+/desktop/build/
+/desktop/dist/
+/release/
+
+# Local historical exe backups and archives (local only)
+/archive/
+
+# Docs: ignore everything under docs/ by default, then explicitly allow public docs & screenshots
+/docs/*
+!/docs/images/
+!/docs/开发交接文档.md
+!/docs/目录结构详解.md
+!/docs/修复与排障记录.md
+
+# Logo candidate pool & legacy icon backups (canonical sources live in assets_brand/)
+/desktop/scripts/logo_candidates/
+/desktop/assets/legacy_icon_backup/
+
+# desktop/tests: publish only clean test scripts and README; ignore all local test outputs/profiles
+/desktop/tests/*
+!/desktop/tests/smoke_src.py
+!/desktop/tests/test_exe_e2e.py
+!/desktop/tests/verify_clean_exit.py
+!/desktop/tests/qr_image_detector.py
+!/desktop/tests/README.md
+
+# demo/: publish only the pure mock HTML preview and its local image assets
+/demo/*
+!/demo/card_metrics_demo.html
+!/demo/assets/
+/demo/assets/*
+!/demo/assets/brand_logo.png
+!/demo/assets/wechat_qr.png
+
+# Runtime user data, credentials, databases & logs (defense-in-depth — never commit)
+accounts.json
+settings.json
+state.json
+history.db
+*.db
+*.sqlite
+*.sqlite3
+browser_profiles/
+login_profiles/
+.env
+.env.*
+*.log
+*.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

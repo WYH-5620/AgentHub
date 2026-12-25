@@ -1,0 +1,70 @@
+﻿AgentHub 第三方素材、署名与组件说明（NOTICE）
+============================================
+
+AgentHub 是基于上游开源项目 SigninHub（作者：Ayanguser）二次开发并大幅重构的
+Windows 桌面端项目。原 SigninHub 仓库中包含 Web 后端与安卓工程；本项目将其重新
+设计并实现为基于 pywebview / WebView2 / Python 的 Windows 单文件桌面程序，重写了
+平台适配层、本地存储、定时调度、登录窗口管理与前端界面。
+
+上游项目与原作者（必须保留的署名）：
+  - 上游项目：SigninHub
+  - 原作者：Ayanguser
+  - 上游仓库：https://github.com/Ayanguser/SigninHub
+  - 上游许可：CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）
+  - 本项目（AgentHub）修改与桌面端实现：山归时有雾（https://github.com/WYH-5620）
+  - 本项目同样依据 CC BY-NC-SA 4.0 授权分发，禁止商业用途，二次分发须保留署名。
+
+本文件列出随仓库一并分发的非完全原创或由第三方持有的素材，再分发时必须保留本文件。
+
+一、各平台官方品牌 Logo（商标与版权归各平台厂商所有）
+------------------------------------------------------
+desktop/src/static/logos/ 下的 PNG 图标，以及 assets_brand/platform_logos/
+下归档的官方原始 SVG / PNG 与 sources.json，分别来自对应平台官方网站或官方应用
+商店图标，仅作功能性引用，用于在界面中标识本软件支持的平台：
+
+  workbuddy   WorkBuddy / CodeBuddy（腾讯）
+  doubao      豆包（字节跳动）
+  teleagent   TeleAgent（天翼云 / 中国电信）
+  raccoon     小浣熊 Raccoon（商汤科技）
+  loomy       Loomy（科大讯飞）
+  astudio     星辰智能体 AStudio（科大讯飞）
+  trae        Trae
+  qoder       Qoder（阿里巴巴）
+  minimax     MiniMax
+  huawei      华为码道 CodeArts（华为）
+  zhipu       智谱清言（智谱 AI）
+  dumate      百度搭子 DuMate（百度）
+
+使用与再分发要求：
+  - 上述商标与标识的全部权利归各自权利人所有；
+  - 仅用于标识兼容性 / 支持的平台，不代表、也不得暗示这些平台官方对本软件的认可或背书；
+  - 不得脱离本软件单独用于商业用途；
+  - 如相关权利方提出要求，将及时移除或替换对应标识。
+
+二、应用图标与界面品牌素材
+------------------------------------------------------
+  - desktop/assets/icon.ico、desktop/assets/icon.png
+  - desktop/src/static/brand_logo.png、assets_brand/logo_source.jpg
+    为本项目（AgentHub）选定的桌面端应用图标与品牌头像，随本项目 CC BY-NC-SA 4.0 一并授权。
+  - desktop/src/static/wechat_qr.png、assets_brand/wechat_qr_source.jpg
+    为维护者本人的联系方式二维码图片，仅用于软件内页脚悬停「欢迎学习交流」卡片，
+    仅限学习交流用途，请勿用于商业推广或骚扰用途。
+  - demo/ 目录中的演示页面与图片使用纯模拟数据，不对应任何真实用户账号。
+
+三、运行时与打包依赖（不随仓库源码分发，安装时由包管理器获取）
+------------------------------------------------------------
+  - Python 3.x（PSF License）
+  - pywebview、pythonnet（.NET / WinForms 互操作）
+  - requests、urllib3
+  - Playwright for Python（驱动本机已安装的 Microsoft Edge，不打包第三方 Chromium）
+  - Pillow、pystray
+  - PyInstaller（仅用于打包为 Windows exe）
+  - Windows 系统组件：bcrypt.dll（CNG 加解密）、crypt32.dll（DPAPI 数据保护）、
+    shell32.dll（系统目录查询）、Microsoft Edge WebView2 Runtime（界面渲染）
+
+  各依赖适用其自身开源许可证，本项目不改变其许可状态。
+
+四、许可
+------------------------------------------------------
+本仓库源码与上述原创/选定素材依据 CC BY-NC-SA 4.0 授权，禁止商业用途。
+完整条款与法律文本链接见 LICENSE 文件。

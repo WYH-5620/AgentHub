@@ -1,0 +1,86 @@
+{
+  "workbuddy": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 12850
+  },
+  "doubao": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 24558
+  },
+  "teleagent": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 17177
+  },
+  "raccoon": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 5233
+  },
+  "loomy": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 25745
+  },
+  "astudio": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 13893
+  },
+  "trae": {
+    "size": [
+      48,
+      48
+    ],
+    "bytes": 398
+  },
+  "qoder": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 9875
+  },
+  "minimax": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 9416
+  },
+  "huawei": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 13527
+  },
+  "zhipu": {
+    "size": [
+      128,
+      128
+    ],
+    "bytes": 9207
+  },
+  "dumate": {
+    "size": [
+      144,
+      144
+    ],
+    "bytes": 9417
+  }
+}
