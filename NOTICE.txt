@@ -56,6 +56,7 @@ desktop/src/static/logos/ 下的 PNG 图标，以及 assets_brand/platform_logos
   - Python 3.x（PSF License）
   - pywebview、pythonnet（.NET / WinForms 互操作）
   - requests、urllib3
+  - psutil（进程信息读取辅助）
   - Playwright for Python（驱动本机已安装的 Microsoft Edge，不打包第三方 Chromium）
   - Pillow、pystray
   - PyInstaller（仅用于打包为 Windows exe）

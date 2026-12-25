@@ -1,5 +1,5 @@
-# SigninHub Windows 桌面版构建依赖（Python 3.11 x64 验证通过）
-# 运行期直接依赖
+# AgentHub Windows 桌面版构建依赖（Python 3.11 x64 验证通过）
+# 运行期直接依赖（desktop/src 运行时会 import 的包）
 requests==2.34.2
 urllib3==2.8.1
 pywebview==6.2.1
@@ -8,7 +8,9 @@ pystray==0.19.5
 pillow==11.3.0
 playwright==1.66.1
 greenlet==3.5.6
-pycryptodome==3.24.1
-# 打包工具
+psutil==7.2.2
+# 打包工具（仅打包期使用）
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.11
+# 本地测试脚本向量比对辅助（desktop/src 运行期零引用，AgentHub.spec 已排除 Crypto/Cryptodome 不进 exe）
+pycryptodome==3.24.1

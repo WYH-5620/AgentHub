@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""对 PyInstaller 打包后的真 SigninHub.exe 做端到端实机测试。
-所有测试数据、TEMP、缓存均隔离在项目目录内，绝不触碰 %LOCALAPPDATA%\\SigninHub 正式用户数据。
+"""对 PyInstaller 打包后的真 AgentHub.exe 做端到端实机测试。
+
+所有测试数据、TEMP、缓存均隔离在项目目录内，绝不触碰 %LOCALAPPDATA%\\AgentHub（或旧 %LOCALAPPDATA%\\SigninHub）正式用户数据。
+已加标准 main() 保护：import 本模块只读取路径常量与函数定义，不会删除或创建任何文件。
 """
 import ctypes
 import ctypes.wintypes as wintypes
@@ -32,15 +34,6 @@ DATA_DIR = DESK / "build" / "exe_test_data"
 TMP_DIR = DESK / "build" / "tmp"
 PORT_FILE = ART_DIR / "port_file.json"
 PORT_FILE2 = ART_DIR / "port_file2.json"
-
-for d in (ART_DIR, SHOT_DIR, TMP_DIR, RELEASE_DIR):
-    d.mkdir(parents=True, exist_ok=True)
-if DATA_DIR.exists():
-    shutil.rmtree(DATA_DIR, ignore_errors=True)
-DATA_DIR.mkdir(parents=True, exist_ok=True)
-for pf in (PORT_FILE, PORT_FILE2):
-    if pf.exists():
-        pf.unlink()
 
 RESULTS = []
 
@@ -229,10 +222,19 @@ def _capture_window_pixels(hwnd: int):
 
 
 def main():
+    for d in (ART_DIR, SHOT_DIR, TMP_DIR, RELEASE_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+    if DATA_DIR.exists():
+        shutil.rmtree(DATA_DIR, ignore_errors=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for pf in (PORT_FILE, PORT_FILE2):
+        if pf.exists():
+            pf.unlink()
+
     t_all = time.time()
     _set_process_dpi_pm2()
-    parser = argparse.ArgumentParser(description="SigninHub 真 exe 黑盒 E2E 测试")
-    parser.add_argument("--exe", default=str(DIST_EXE), help="被测 exe 路径（默认 desktop/dist/SigninHub.exe）")
+    parser = argparse.ArgumentParser(description="AgentHub 真 exe 黑盒 E2E 测试")
+    parser.add_argument("--exe", default=str(DIST_EXE), help="被测 exe 路径（默认 desktop/dist/AgentHub.exe）")
     parser.add_argument("--skip-copy", action="store_true", help="不从被测路径复制到 release，直接在原位测试被测 exe")
     cli = parser.parse_args()
 

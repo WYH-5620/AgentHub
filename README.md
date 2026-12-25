@@ -63,8 +63,8 @@
 | WorkBuddy | `workbuddy` | 官方 OAuth 网页授权 / 粘贴 Token | 国内版 `codebuddy.cn`、国际版 `workbuddy.ai` | 每日签到积分；二维码登录页已在真实窗口黑盒验证 |
 | 豆包 | `doubao` | 本机 Edge 网页登录（扫码/手机号自动识别）或粘贴 Cookie | 网页版豆包 | 重点适配；签到采用无头浏览器加载页面 SDK 完成签名 |
 | TeleAgent | `teleagent` | Edge 网页登录自动采集 `x-token` 或手动粘贴 | 天翼云 TeleAgent | 每日任务积分；连续栏按官方口径显示「已领天数」 |
-| 小浣熊 | `raccoon` | Edge 网页扫码 / 短信验证码登录或粘贴 Cookie / JWT | 商汤小浣熊 Raccoon | 每日积分发放，自动管理刷新令牌，拒绝游客态误判 |
-| Loomy | `loomy` | Edge 网页登录采集或导入 `auth-session.json` | 讯飞 Loomy | 每日登录积分 |
+| 小浣熊 | `raccoon` | Edge 网页扫码 / 短信验证码登录或粘贴 Cookie / JWT | 商汤小浣熊 Raccoon | 每日积分发放，自动管理刷新令牌，拒绝游客态误判；遇滑块风控自动拉起浏览器滑块协助领取 |
+| Loomy | `loomy` | Edge 网页登录采集或导入 `auth-session.json` | 讯飞 Loomy | 每日登录积分与签到状态读取；纯网页会话可领时提示到 Loomy 客户端「立即领取」（不虚报已领） |
 | AStudio | `astudio` | Edge 网页登录采集或导入 `astron-session.json` | 讯飞星辰 AStudio | 每日弹窗奖励积分与连签指标读取 |
 | Trae | `trae` | Edge 网页登录采集、本机 Trae 会话导入或粘贴 Token | 国内版 `trae.cn`、国际版 `trae.ai` | 每日登录积分与连续天数展示 |
 | Qoder | `qoder` | 官方 OAuth PKCE 设备流授权 / 本机 `auth.v1.dat` | 阿里 Qoder | 每日权益领取，卡片主指标标签为 `Credits` |
@@ -227,29 +227,38 @@ powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
 
 打包后如需修改或重新生成应用图标、官方 LOGO：
 
-- `desktop/scripts/make_agenthub_assets.py`：由 `assets_brand/` 原图生成应用图标与界面静态资源；
-- `desktop/scripts/make_icon.py`：图标生成脚本；
-- `desktop/scripts/make_platform_logos.py`：从 `assets_brand/platform_logos/` 归档的官方 SVG/PNG 原图重新生成 12 平台 `128×128` 界面 LOGO（自动使用脚本所在位置定位项目根目录，无需修改代码里的路径）。
+- `desktop/scripts/make_agenthub_assets.py`：由 `assets_brand/` 原图重新生成应用图标（`icon.ico`、`icon.png`）、深浅适配界面 Logo 与微信二维码静态资源（当前唯一的应用图标生成入口）；
+- `desktop/scripts/make_platform_logos.py`：从 `assets_brand/platform_logos/` 归档的官方 SVG/PNG 原图重新生成 12 平台界面 LOGO（10 个 `128×128`、`dumate` `144×144`、`trae` `48×48` 官方源规格；自动使用脚本所在位置定位项目根目录，离线处理无需联网）。
 
 ---
 
 ## 运行测试
 
-本仓库公开了 4 个干净的测试脚本（位于 `desktop/tests/`，全部使用伪造凭据或隔离沙箱目录，**不包含任何真实账号数据**）：
+本仓库在 `desktop/tests/` 公开了 **3 个测试入口脚本 + 1 个二维码像素识别辅助库**（`qr_image_detector.py`），全部使用伪造凭据或隔离沙箱目录，**不包含也不读取你的真实账号数据**：
 
-- **源码冒烟测试（无需打包、无需真实账号，最快）**：
+- **源码集成冒烟测试（无需打包、无需真实账号，最快）**：
 
   ```powershell
   python desktop/tests/smoke_src.py
   ```
 
+  使用隔离数据目录 `desktop/build/test_data` 与本地回环 HTTP 服务，**不触发签到领取、不使用真实凭据**。其中 `live_probe_shape_*` 项会联网对 11 个平台的**只读体检接口**发送语法合法的无效假凭据做容错探测（断言绝不误报 `success`/`already`），因此运行需要联网；若个别平台接口超时导致该探测项失败，其余本地测试不受影响。结果同时写入 `desktop/tests/smoke_src_results.json`（不入库）。
+
 - **打包后真 exe 黑盒 E2E 测试**：先运行 `desktop\build_exe.ps1` 打包，再运行：
 
   ```powershell
   python desktop/tests/test_exe_e2e.py
+  # 也可指定已有 exe 原位测试（不复制覆盖）：
+  python desktop/tests/test_exe_e2e.py --exe release/AgentHub.exe --skip-copy
   ```
 
-  E2E 会在桌面真实拉起 exe 与 Edge 登录窗口做黑盒断言（含二维码像素识别 `qr_image_detector.py`，**请勿删除该辅助文件**），运行前请确认不会误关测试窗口。
+  E2E 会在桌面真实拉起 exe 与 Edge 登录窗口做黑盒断言（二维码像素识别依赖辅助文件 `qr_image_detector.py`，**请勿删除**），运行前请确认不会误关测试窗口。结果输出在 `desktop/tests/exe_artifacts/`（含 `exe_e2e_results.json`、`live.log` 与 `screenshots/`）。测试脚本均已加 `main()` 保护，`import` 不会执行清理或测试。
+
+- **关闭行为独立验证**（测试 `release/AgentHub.exe` 关窗入托盘与彻底退出）：
+
+  ```powershell
+  python desktop/tests/verify_clean_exit.py
+  ```
 
 详见 [desktop/tests/README.md](desktop/tests/README.md)。
 
@@ -262,7 +271,7 @@ powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
 ```text
 AgentHub/
 ├── .gitignore                    # Git 忽略规则（已严格排除凭据、构建缓存与本地测试证据）
-├── LICENSE                       # CC BY-NC-SA 4.0 许可说明与署名
+├── LICENSE                       # CC BY-NC-SA 4.0 完整英文法律条款原文
 ├── NOTICE.txt                    # 第三方品牌 LOGO、图标素材与依赖声明
 ├── README.md                     # 本说明文件
 ├── assets_brand/                 # 品牌原图、联系二维码原图与 12 平台官方 LOGO 原图归档（含来源 JSON）
