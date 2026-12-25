@@ -1,6 +1,6 @@
 # 参与贡献指南（CONTRIBUTING）
 
-欢迎你对 AgentHub 提出建议、报告问题或提交 Pull Request！请先花两分钟阅读本指南，这能帮我们避免返工，也能保护你的账号凭据安全。
+欢迎你对 AgentHub 提出建议、报告问题或提交 Pull Request！请先花两分钟阅读本指南，这能帮我们避免返工，也能保护你的账号凭据安全。参与本社区讨论与协作请同时遵守 [社区行为准则（CODE_OF_CONDUCT.md）](CODE_OF_CONDUCT.md)。
 
 ## 一、许可证与合规底线（必读）
 
@@ -86,4 +86,4 @@ $env:PYTHONDONTWRITEBYTECODE = "1"
 2. 保持每个 PR 聚焦单一目标，避免混入无关格式化或本地配置改动；
 3. 本地跑完上述适用测试，在 PR 描述中勾选自检项并写明测试结果；
 4. 若修改了用户可见行为、API 契约、目录结构或安装/卸载步骤，请同步更新 `docs/` 下的公开文档与 `README.md` 对应章节；
-5. 提交 Issue 请优先使用仓库提供的 **Bug 报告 / 功能建议** 结构化表单；安全漏洞请走 [`SECURITY.md`](SECURITY.md) 的私密报告入口。
+5. 提交 Issue 请优先使用仓库提供的 **Bug 报告 / 功能建议** 结构化表单；安全漏洞请走 [`SECURITY.md`](SECURITY.md) 的私密报告入口。社区交流请始终遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) 行为准则。

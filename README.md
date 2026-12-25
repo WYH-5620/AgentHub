@@ -272,7 +272,7 @@ powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
 AgentHub/
 ├── .github/                      # GitHub 社区模板（Issue 结构化表单、PR 模板与安全报告跳转链接）
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.yml        # Bug 报告表单（12 平台下拉、问题分类、必填脱敏确认）
+│   │   ├── bug_report.yml        # Bug 报告表单（14 项平台下拉：12 平台+通用/打包，含问题分类与必填脱敏确认）
 │   │   ├── feature_request.yml   # 功能与新平台建议表单
 │   │   └── config.yml            # 模板入口配置（保留空白 Issue，附私密漏洞上报链接）
 │   └── pull_request_template.md  # Pull Request 提交自检模板
@@ -282,6 +282,7 @@ AgentHub/
 ├── README.md                     # 本说明文件
 ├── SECURITY.md                   # 安全政策、私密漏洞报告入口与凭据脱敏红线
 ├── CONTRIBUTING.md               # 开发环境、测试规范、提交自检与许可证边界指南
+├── CODE_OF_CONDUCT.md            # 社区行为准则（Contributor Covenant 2.1 官方中英双语版）
 ├── assets_brand/                 # 品牌原图、联系二维码原图与 12 平台官方 LOGO 原图归档（含来源 JSON）
 ├── demo/                         # 纯前端模拟数据卡片预览页（不打包进 exe）
 │   ├── card_metrics_demo.html
@@ -326,12 +327,14 @@ AgentHub/
 | [`desktop/tests/README.md`](desktop/tests/README.md) | 测试脚本说明与运行注意事项 |
 | [`SECURITY.md`](SECURITY.md) | 安全政策、私密漏洞报告渠道、凭据脱敏红线与依赖安全边界说明 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 开发环境搭建、测试要求、代码约定、PR 自检与许可证边界 |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | 社区行为准则（Contributor Covenant 2.1 官方中英双语版），规范友好交流与违规举报处理流程 |
 
 ### 问题反馈、漏洞报告与参与共建
 
 - **反馈 Bug 或提功能建议**：请前往 [**Issues → New issue**](https://github.com/WYH-5620/AgentHub/issues/new/choose)，使用「🐛 问题反馈」或「✨ 功能建议」表单提交（也可以直接写空白 Issue）。**切勿在公开 Issue 中粘贴 Cookie、Token、密码、未脱敏的登录二维码或原始 `accounts.json`**。
 - **报告安全漏洞**：请走 [GitHub 私密安全通告入口](https://github.com/WYH-5620/AgentHub/security/advisories/new)（已开启 Private Vulnerability Reporting），不要公开披露细节，详见 [`SECURITY.md`](SECURITY.md)。
 - **提交 Pull Request**：请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)，并按 [PR 模板](.github/pull_request_template.md) 的清单完成自检（注意 `.gitignore` 对 `docs/*`、`desktop/tests/*` 的默认排除与 `!` 放行规则）。
+- **社区行为准则**：参与社区讨论、提交 Issue 或 PR 请共同遵守 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)（友善尊重、建设性交流，违规举报联系方式见文件内「执行」章节）。
 - **关于 GitHub 许可证徽标显示**：`LICENSE` 为 CC BY-NC-SA 4.0 官方英文完整法律条款原文，官方纯文本首行不带 `Creative Commons` 字样，故 GitHub 自动识别器会标为 `NOASSERTION`；这是官方文本格式导致的正常识别现象，法律条款本身完整有效。
 
 > 注：上述开发文档整理自作者本地开发记录，文中提及的 `docs/fix_*`（本机测试证据）、`docs/tools/`、`archive/`、`release/` 等目录为作者本地工作区内容，不随公开仓库分发。
