@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "🔐 安全漏洞私密报告（请勿在公开 Issue 披露漏洞细节或凭据）"
+    url: "https://github.com/WYH-5620/AgentHub/security/advisories/new"
+    about: "涉及本地接口鉴权、凭据加密存储、跨站请求或潜在代码执行风险的问题，请通过 GitHub 私密安全通告提交（详见 SECURITY.md）。"

@@ -1,0 +1,102 @@
+name: "🐛 问题反馈 / Bug 报告"
+description: "报告签到、体检、登录窗口、界面显示、定时任务或运行稳定性问题（请使用下方结构化表单）"
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 提交前请务必阅读并自查
+        - **严禁在下方填写或上传任何真实 Cookie、Session、`accessToken`、`refreshToken`、密码或未经打码的登录二维码！**
+        - 不要上传原始 `accounts.json` 或整个 `%LOCALAPPDATA%\AgentHub` 文件夹；粘贴报错日志时请先把 token / cookie / session 值替换为 `<已脱敏>`。
+        - 涉及安全漏洞请关闭本页，返回模板选择页点击「安全漏洞私密报告」链接（或查看 `SECURITY.md`）。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "涉及平台"
+      description: "如果是多平台共同现象或纯软件界面/打包问题，请选择最贴切的通用项"
+      options:
+        - "豆包 (doubao)"
+        - "WorkBuddy (workbuddy)"
+        - "TeleAgent 天翼云 (teleagent)"
+        - "小浣熊 Raccoon (raccoon)"
+        - "Loomy (loomy)"
+        - "AStudio (astudio)"
+        - "Trae (trae)"
+        - "Qoder (qoder)"
+        - "MiniMax (minimax)"
+        - "华为码道 (huawei)"
+        - "智谱清言 (zhipu)"
+        - "百度搭子 (dumate)"
+        - "通用 / 多平台 / 卡片界面与主题"
+        - "打包、杀软误报或程序启动退出"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: "问题类型"
+      options:
+        - "网页登录 / 授权采集不到凭据"
+        - "二维码不显示 / 扫码后卡在登录中"
+        - "手机验证码 / 滑块验证失败"
+        - "签到领取失败或提示已签但实际未签"
+        - "只读体检结果或状态胶囊显示不对"
+        - "余额 / 今日积分 / 连续天数指标不显示或不更新"
+        - "备注 / 卡片主题 / 深浅色切换 / 界面布局异常"
+        - "每日定时自动签到 / 开机自启 / 系统托盘异常"
+        - "杀毒软件报毒 / SmartScreen / 无法启动"
+        - "数据清空后恢复 / 数据存储与卸载问题"
+        - "其他"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "软件版本与运行方式"
+      description: "界面左上角显示的版本号，以及你是用 Release 下载的 exe 还是自行从源码运行/打包"
+      value: "3.2.4-agenthub.7（Release 下载的 AgentHub.exe）"
+    validations:
+      required: true
+  - type: input
+    id: os_env
+    attributes:
+      label: "系统与浏览器环境（可选）"
+      placeholder: "例如：Windows 11 23H2 x64，Microsoft Edge 版本号可在 edge://version 查看"
+  - type: textarea
+    id: repro
+    attributes:
+      label: "复现步骤"
+      description: "请按顺序写出怎样操作会出现问题；如果是偶发问题，请说明大概出现的频率"
+      placeholder: |
+        1. 打开软件，进入「……」；
+        2. 点击「……」；
+        3. 弹出 Edge 登录窗口后……；
+        4. 观察到现象……（注意：不要粘贴真实凭据或有效登录二维码！）
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "期望结果与实际结果"
+      placeholder: |
+        期望：……
+        实际：……（如界面报错文字或卡片状态提示，可原样复制提示文案）
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: "补充信息与截图（可选，务必脱敏）"
+      description: "可在下方直接拖拽图片上传（请打码头像、昵称、二维码、Cookie 等敏感区域）"
+      placeholder: "例如：关闭窗口重试是否恢复、换其他网络是否复现、平台网页端是否正常签到等"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: "提交确认"
+      options:
+        - label: "我已确认以上内容不含真实 Cookie、Token、密码、完整手机号或未经打码的登录二维码"
+          required: true
+        - label: "我已阅读许可证说明，理解自动签到行为受各平台自身规则约束，本项目仅供非商业学习交流"
+          required: true

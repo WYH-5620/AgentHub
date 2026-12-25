@@ -228,7 +228,7 @@ powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
 打包后如需修改或重新生成应用图标、官方 LOGO：
 
 - `desktop/scripts/make_agenthub_assets.py`：由 `assets_brand/` 原图重新生成应用图标（`icon.ico`、`icon.png`）、深浅适配界面 Logo 与微信二维码静态资源（当前唯一的应用图标生成入口）；
-- `desktop/scripts/make_platform_logos.py`：从 `assets_brand/platform_logos/` 归档的官方 SVG/PNG 原图重新生成 12 平台界面 LOGO（10 个 `128×128`、`dumate` `144×144`、`trae` `48×48` 官方源规格；自动使用脚本所在位置定位项目根目录，离线处理无需联网）。
+- `desktop/scripts/make_platform_logos.py`：从 `assets_brand/platform_logos/` 归档的官方 SVG/PNG 原图重新生成 12 平台界面 LOGO（10 个 `128×128`、`dumate` `144×144`、`trae` `48×48` 官方源规格；自动使用脚本所在位置定位项目根目录，离线处理无需联网；不依赖本地 `logo_candidates/` 候选缓存，全新克隆仓库即可自包含重生成）。
 
 ---
 
@@ -270,10 +270,18 @@ powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
 
 ```text
 AgentHub/
+├── .github/                      # GitHub 社区模板（Issue 结构化表单、PR 模板与安全报告跳转链接）
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml        # Bug 报告表单（12 平台下拉、问题分类、必填脱敏确认）
+│   │   ├── feature_request.yml   # 功能与新平台建议表单
+│   │   └── config.yml            # 模板入口配置（保留空白 Issue，附私密漏洞上报链接）
+│   └── pull_request_template.md  # Pull Request 提交自检模板
 ├── .gitignore                    # Git 忽略规则（已严格排除凭据、构建缓存与本地测试证据）
 ├── LICENSE                       # CC BY-NC-SA 4.0 完整英文法律条款原文
 ├── NOTICE.txt                    # 第三方品牌 LOGO、图标素材与依赖声明
 ├── README.md                     # 本说明文件
+├── SECURITY.md                   # 安全政策、私密漏洞报告入口与凭据脱敏红线
+├── CONTRIBUTING.md               # 开发环境、测试规范、提交自检与许可证边界指南
 ├── assets_brand/                 # 品牌原图、联系二维码原图与 12 平台官方 LOGO 原图归档（含来源 JSON）
 ├── demo/                         # 纯前端模拟数据卡片预览页（不打包进 exe）
 │   ├── card_metrics_demo.html
@@ -316,6 +324,15 @@ AgentHub/
 | [`docs/目录结构详解.md`](docs/目录结构详解.md) | 逐目录、逐模块详细介绍（含本地开发缓存/测试产物目录说明与可安全清理项分级） |
 | [`docs/修复与排障记录.md`](docs/修复与排障记录.md) | 杀软误报治理、平台登录与签到疑难问题修复记录 |
 | [`desktop/tests/README.md`](desktop/tests/README.md) | 测试脚本说明与运行注意事项 |
+| [`SECURITY.md`](SECURITY.md) | 安全政策、私密漏洞报告渠道、凭据脱敏红线与依赖安全边界说明 |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 开发环境搭建、测试要求、代码约定、PR 自检与许可证边界 |
+
+### 问题反馈、漏洞报告与参与共建
+
+- **反馈 Bug 或提功能建议**：请前往 [**Issues → New issue**](https://github.com/WYH-5620/AgentHub/issues/new/choose)，使用「🐛 问题反馈」或「✨ 功能建议」表单提交（也可以直接写空白 Issue）。**切勿在公开 Issue 中粘贴 Cookie、Token、密码、未脱敏的登录二维码或原始 `accounts.json`**。
+- **报告安全漏洞**：请走 [GitHub 私密安全通告入口](https://github.com/WYH-5620/AgentHub/security/advisories/new)（已开启 Private Vulnerability Reporting），不要公开披露细节，详见 [`SECURITY.md`](SECURITY.md)。
+- **提交 Pull Request**：请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)，并按 [PR 模板](.github/pull_request_template.md) 的清单完成自检（注意 `.gitignore` 对 `docs/*`、`desktop/tests/*` 的默认排除与 `!` 放行规则）。
+- **关于 GitHub 许可证徽标显示**：`LICENSE` 为 CC BY-NC-SA 4.0 官方英文完整法律条款原文，官方纯文本首行不带 `Creative Commons` 字样，故 GitHub 自动识别器会标为 `NOASSERTION`；这是官方文本格式导致的正常识别现象，法律条款本身完整有效。
 
 > 注：上述开发文档整理自作者本地开发记录，文中提及的 `docs/fix_*`（本机测试证据）、`docs/tools/`、`archive/`、`release/` 等目录为作者本地工作区内容，不随公开仓库分发。
 

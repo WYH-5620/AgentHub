@@ -21,7 +21,8 @@ SPEC = [
     ("qoder", CAND / "qoder" / "cand_00.svg", "qoder_official_logo.svg", "https://qoder.com/favIcon.svg", "full_svg", 1.0),
     ("minimax", CAND / "minimax" / "cand_01_1024x1024.png", "minimax_official_touch.png", "https://agent.minimax.cn/assets/logo/apple-touch_v2.png", "full_png_mask", 1.0),
     ("huawei", CAND / "huawei" / "extra_codearts_logo_svg.svg", "huawei_codearts_official_logo.svg", "https://devcloud-res.hc-cdn.com/CodeArtsWorkWeb/126.12.2.20261216180633/hws/assets/codearts-logo-DOfpw9gr.svg", "mark_transparent", 0.94),
-    ("zhipu", sorted((CAND / "apple_itunes").glob("zhipu_0*"))[0], "zhipu_official_512.png", "Apple App Store official artwork (com.zhipu.chatglm, seller Beijing Knowledge Atlas Technology Joint Stock Company Limited); shape verified identical to https://chatglm.cn/favicon.ico", "white_png_mark", 0.66),
+    # zhipu 候选缓存目录可选：新克隆没有 logo_candidates/ 时回退到已归档的 ARCH/zhipu_official_512.png，避免模块加载即 IndexError
+    ("zhipu", (sorted((CAND / "apple_itunes").glob("zhipu_0*")) or [ARCH / "zhipu_official_512.png"])[0], "zhipu_official_512.png", "Apple App Store official artwork (com.zhipu.chatglm, seller Beijing Knowledge Atlas Technology Joint Stock Company Limited); shape verified identical to https://chatglm.cn/favicon.ico", "white_png_mark", 0.66),
     ("dumate", CAND / "dumate" / "cand_01_144x144.png", "dumate_official_favicon.png", "https://dumate.baidu.com/app -> <link rel='icon' href='https://now.bdstatic.com/store/v2/d33e0f5/qianfan-desktop-h5/98ba2f7/favicon.png'>", "native_png", 1.0),
 ]
 

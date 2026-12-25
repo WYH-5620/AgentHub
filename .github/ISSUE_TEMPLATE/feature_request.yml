@@ -1,0 +1,49 @@
+name: "✨ 功能建议 / 新平台接入建议"
+description: "提出新功能想法、界面交互优化，或希望接入新的 AI 平台（仅供非商业学习交流）"
+title: "[Feature] "
+labels:
+  - "enhancement"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 欢迎提出想法！
+        AgentHub 是非商业学习交流项目（CC BY-NC-SA 4.0）。建议在提出新平台接入前，先简单了解该平台是否有公开的网页签到或积分任务、能否通过常规网页登录获取会话（避免提出纯内网或强实名商业系统的需求）。
+  - type: dropdown
+    id: scope
+    attributes:
+      label: "建议归属范围"
+      options:
+        - "现有功能体验优化"
+        - "卡片主题 / 布局 / 交互外观"
+        - "定时任务 / 开机自启 / 托盘体验"
+        - "数据管理 / 导入导出 / 备注"
+        - "希望接入新的 AI 平台"
+        - "其他"
+    validations:
+      required: true
+  - type: input
+    id: target_platform
+    attributes:
+      label: "如果是新平台建议，请填写平台名称与官网网址"
+      placeholder: "例如：某某 AI（https://example.com），支持网页每日签到领取积分"
+  - type: textarea
+    id: problem
+    attributes:
+      label: "希望解决什么问题 / 使用场景"
+      description: "当前用起来哪里不方便，或者为什么希望有这个功能"
+      placeholder: "我的使用场景是……目前遇到的不便之处是……"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "你期望的方案（可选）"
+      placeholder: "如果有界面布局草图、交互流程或大致实现思路，可以写在这里"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: "确认事项"
+      options:
+        - label: "我理解本项目遵循 CC BY-NC-SA 4.0，功能与建议仅用于非商业学习交流，不保证所有建议都会被采纳"
+          required: true
