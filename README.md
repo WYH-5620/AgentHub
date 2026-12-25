@@ -325,6 +325,11 @@ AgentHub/
 
 ### 版权与上游致谢
 
+```text
+Copyright (c) 2026 Ayanguser (https://github.com/Ayanguser/SigninHub)
+Copyright (c) 2026 山归时有雾 (https://github.com/WYH-5620)
+```
+
 - **上游项目**：[Ayanguser/SigninHub](https://github.com/Ayanguser/SigninHub)，作者 **Ayanguser**，原项目以 CC BY-NC-SA 4.0 开源。感谢原作者在签到协议与早期工程上的开源贡献！
 - **本项目桌面端重构与二次开发**：在保留上游开源精神的前提下，将工程重构为 Windows 原生桌面单文件程序，新增桌面壳、托盘、DPI 清单、四种卡片主题、备注功能、登录窗口守护、DPAPI 加密存储、本地定时调度与大量平台适配修复。
 

@@ -64,7 +64,17 @@ desktop/src/static/logos/ 下的 PNG 图标，以及 assets_brand/platform_logos
 
   各依赖适用其自身开源许可证，本项目不改变其许可状态。
 
-四、许可
+四、版权声明与许可
 ------------------------------------------------------
-本仓库源码与上述原创/选定素材依据 CC BY-NC-SA 4.0 授权，禁止商业用途。
-完整条款与法律文本链接见 LICENSE 文件。
+  - 上游原作版权声明：Copyright (c) 2026 Ayanguser（https://github.com/Ayanguser/SigninHub）
+  - 桌面端衍生版版权声明：Copyright (c) 2026 山归时有雾（https://github.com/WYH-5620）
+  - LICENSE 文件为 Creative Commons 官方发布的 CC BY-NC-SA 4.0 英文完整法律条款原文：
+    https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+  - 简体中文参考翻译：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans
+  - 中文条款要点（便于阅读，正式法律效力以官方条款为准）：
+    1. 个人学习、研究、教育用途：自由使用、修改、二创，无需额外授权；
+    2. 任何形式的商业用途（出售、付费分发、集成商业产品、企业内部商用、收费提供服务等）
+       均被禁止；
+    3. 二次创作/衍生作品必须署名原作者与本项目维护者、保留上游仓库链接并注明修改内容，
+       且以相同的 CC BY-NC-SA 4.0 许可证开源；
+    4. 本软件按「现状」提供，不含任何担保；作者不对因使用本软件产生的任何损失负责。
