@@ -3,7 +3,7 @@
   <h1>AgentHub · 每日签到中心</h1>
   <p><strong>一款 Windows 桌面端的 AI 平台每日签到聚合工具</strong> —— 聚合 12 个常用 AI 与智能体平台，一键签到、只读体检、自动定时、凭据本地加密。</p>
   <p>
-    <a href="https://github.com/WYH-5620/AgentHub/releases"><img src="https://img.shields.io/badge/version-3.2.4--agenthub.7-6d5efc" alt="Version"></a>
+    <a href="https://github.com/WYH-5620/AgentHub/releases"><img src="https://img.shields.io/badge/version-3.2.4--agenthub.8-6d5efc" alt="Version"></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078d6" alt="Platform">
     <img src="https://img.shields.io/badge/python-3.11%2B-f2c43d" alt="Python">
     <img src="https://img.shields.io/badge/WebView2-pywebview-2ea44f" alt="WebView2">
@@ -109,7 +109,7 @@
 
 ### 2. 下载与校验
 
-前往仓库右侧 [**Releases**](https://github.com/WYH-5620/AgentHub/releases) 页面（最新版本标签 `v3.2.4-agenthub.7`），下载：
+前往仓库右侧 [**Releases**](https://github.com/WYH-5620/AgentHub/releases) 页面（最新版本标签 `v3.2.4-agenthub.8`），下载：
 
 - `AgentHub.exe`（单文件免安装，约 68.80 MiB）
 - `SHA256SUMS-PC.txt`（SHA256 校验单）
@@ -123,7 +123,7 @@
 核对输出是否与 `SHA256SUMS-PC.txt` 第一列哈希一致：
 
 ```text
-4cb9ac056f5b6747cb912cc004b81d5ac5a50424d7dbd9c7b43dbcf6ba0f4a82
+26f9e20705db4381cc08a7e34a9eed52e5669dc6d315ed68c2929cac6a20bd5a
 ```
 
 ### 3. 首次运行与杀软说明

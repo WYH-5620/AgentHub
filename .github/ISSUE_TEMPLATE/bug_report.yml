@@ -56,7 +56,7 @@ body:
     attributes:
       label: "软件版本与运行方式"
       description: "界面左上角显示的版本号，以及你是用 Release 下载的 exe 还是自行从源码运行/打包"
-      value: "3.2.4-agenthub.7（Release 下载的 AgentHub.exe）"
+      value: "3.2.4-agenthub.8（Release 下载的 AgentHub.exe）"
     validations:
       required: true
   - type: input
