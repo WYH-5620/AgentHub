@@ -11,7 +11,7 @@ from pathlib import Path
 APP_NAME = "AgentHub"
 LEGACY_APP_NAME = "SigninHub"
 APP_TITLE = "AgentHub · 每日签到中心"
-APP_VERSION = "3.2.4-agenthub.7"
+APP_VERSION = "3.2.4-agenthub.8"
 MAX_VERSION_CODE_NOTE = "基于公开协议整理并适配 Windows 桌面端"
 VALID_CARD_LAYOUTS = ("A", "C", "D", "E")
 MIGRATION_MARKER = ".migrated_from_signinhub.json"

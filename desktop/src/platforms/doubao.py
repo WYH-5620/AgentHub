@@ -20,6 +20,9 @@
        - chosen_type==1 且 main_page_info.buttons 含 button_type==2 -> report（不带 card_event）+ checkin -> m0.l（"签到"）
        - 否则 msg 非空 -> fail "<msg>：电脑端若有签到窗口，请先在电脑版领取；本机稍后重试"，为空 -> wait 按账号推送提示
 只读 probe：绝不调用 checkin 写接口，只读 detail + landing/get + subscription/overview（额度总览）。
+2026-12-29 补充：detail 返回 code=2「campaign not found」= 账号当前不在签到活动组
+（/alice/user/launch 的 ug_campaign_info.campaign_group_code 为空、额度总览正常可取），
+按 wait「暂无可领」处理（probe 报「凭据有效 · 今日暂无可领」），不再误判 fail / 凭据失效。
 """
 import json
 
@@ -157,6 +160,17 @@ def _msg_of(j):
     if not msg.strip():
         msg = _opt_str(j, "message", "")
     return msg
+
+
+def _is_campaign_not_found(j) -> bool:
+    """账号当前不在签到活动组：detail 返回 code=2「campaign not found」。
+    2026-12-29 实测：此时 /alice/user/launch 的 ug_campaign_info.campaign_group_code 为空、
+    额度总览可正常返回（登录态有效）。这不是凭据失效，也不是程序错误，按「暂无可领」处理。"""
+    if not isinstance(j, dict):
+        return False
+    if _opt_int(j, "code", -1) != 2:
+        return False
+    return "campaign not found" in _msg_of(j).strip().lower()
 
 
 def _parse_json_obj(text: str):
@@ -489,6 +503,10 @@ def run(cred: dict, ctx: dict) -> dict:
             dcode = _opt_int(dj, "code", -1)
             if dcode == 710012001:
                 return result("fail", "豆包登录态已失效（710012001）：请重新登录网页版豆包", auth_failed=True)
+            if _is_campaign_not_found(dj):
+                # 账号当前没有签到活动（活动未向该账号下发/已下线）：按「暂无可领」处理，不算失败
+                quota = _fetch_quota_safe(page)
+                return result("wait", "今日暂无可领：豆包当前没有给该账号下发签到活动（未向该账号开放或活动已下线）", balance=quota)
             if dcode != 0:
                 m = _msg_of(dj)
                 return result("fail", f"豆包没有认这次请求（码 {dcode}{(' ' + m[:160]) if m else ''}）")
@@ -618,6 +636,9 @@ def probe(cred: dict, ctx: dict) -> dict:
                 code = _opt_int(dj, "code", -1)
                 if code == 710012001:
                     return result("fail", "登录态已失效（710012001）：请重新登录网页版豆包", auth_failed=True, balance=quota)
+                if _is_campaign_not_found(dj):
+                    q_s = f" · 剩余额度 {quota}" if quota is not None else ""
+                    return result("wait", "凭据有效 · 今日暂无可领（豆包当前没有给该账号下发签到活动）" + q_s, balance=quota)
                 if code == 0:
                     task = _find_daily_task(dj)
                     if task is not None:
